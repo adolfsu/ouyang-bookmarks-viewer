@@ -1,0 +1,95 @@
+/* ===== 解锁页 ===== */
+.gate {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px;
+  transition: opacity .9s var(--ease-out), transform 1.1s var(--ease-out), filter .9s;
+}
+.gate.leave { opacity: 0; transform: scale(1.08); filter: blur(14px); pointer-events: none; }
+.gate-inner { width: 100%; max-width: 440px; text-align: center; }
+.gate-inner > * { animation: gateIn 1.1s var(--ease-out) backwards; }
+.gate-inner > *:nth-child(2) { animation-delay: .12s; }
+.gate-inner > *:nth-child(3) { animation-delay: .22s; }
+.gate-inner > *:nth-child(4) { animation-delay: .32s; }
+.gate-inner > *:nth-child(5) { animation-delay: .42s; }
+@keyframes gateIn { from { opacity: 0; transform: translateY(26px); filter: blur(10px); } }
+
+/* 旋转光环锁 */
+.orb-lock {
+  position: relative; width: 112px; height: 112px; margin: 0 auto 30px; border-radius: 50%;
+  display: grid; place-items: center;
+}
+.orb-lock::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; padding: 2px;
+  background: conic-gradient(from var(--ang, 0deg), #8B5CF6, #22D3EE, #F472B6, #8B5CF6);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: spin 4s linear infinite;
+  filter: drop-shadow(0 0 14px rgba(139,92,246,.8));
+}
+.orb-lock::after {
+  content: ''; position: absolute; inset: -30px; border-radius: 50%; z-index: -1;
+  background: radial-gradient(closest-side, rgba(139,92,246,.45), transparent);
+  animation: breathe 3.2s ease-in-out infinite;
+}
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes spin { to { --ang: 360deg; } }
+@keyframes breathe { 50% { transform: scale(1.18); opacity: .6; } }
+.orb-core {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #C4B5FD 25%, #7C3AED 60%, #1E0B4B);
+  box-shadow: 0 0 40px rgba(139,92,246,.9), inset 0 -8px 18px rgba(0,0,0,.4);
+  animation: float 4s ease-in-out infinite;
+}
+@keyframes float { 50% { transform: translateY(-5px) scale(1.04); } }
+.orb-lock.charging::before { animation-duration: .6s; }
+.orb-lock.charging .orb-core { animation: charge .9s var(--ease-out) forwards; }
+@keyframes charge { 60% { transform: scale(.7); } 100% { transform: scale(1.6); box-shadow: 0 0 120px #fff; } }
+
+.gate-title {
+  margin: 0; font-size: clamp(36px, 9vw, 58px); font-weight: 800; letter-spacing: .04em; line-height: 1.15;
+  background: var(--grad); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: gateIn 1.1s var(--ease-out) .12s backwards, shine 6s linear infinite;
+  filter: drop-shadow(0 4px 30px rgba(139,92,246,.35));
+}
+@keyframes shine { to { background-position: -200% center; } }
+.gate-sub { margin: 12px 0 34px; font-family: var(--mono); font-size: 11px; letter-spacing: .5em; color: var(--text-3); }
+
+.gate-form { display: flex; flex-direction: column; gap: 12px; }
+.glow-field { position: relative; border-radius: 16px; padding: 1px; background: var(--line); transition: background .4s; }
+.glow-field::before {
+  content: ''; position: absolute; inset: -1px; border-radius: 17px; opacity: 0; transition: opacity .4s;
+  background: conic-gradient(from var(--ang, 0deg), #8B5CF6, #22D3EE, #F472B6, #8B5CF6);
+  animation: spin 3s linear infinite; filter: blur(.5px);
+}
+.glow-field:focus-within::before { opacity: 1; }
+.glow-field input {
+  position: relative; width: 100%; height: 56px; border-radius: 15px; border: none; outline: none;
+  padding: 0 20px; font-size: 17px; text-align: center; letter-spacing: .3em; color: var(--text);
+  background: rgba(14,8,30,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.glow-field input::placeholder { letter-spacing: .1em; color: var(--text-3); font-size: 14px; }
+.gate-form.shake { animation: shake .5s var(--ease-out); }
+@keyframes shake { 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
+
+.unlock-btn {
+  position: relative; height: 54px; border: none; border-radius: 15px; cursor: pointer; overflow: hidden;
+  font-size: 16px; font-weight: 600; letter-spacing: .4em; color: #0B0618;
+  background: linear-gradient(110deg, #E9D5FF, #A5F3FC 50%, #F5D0FE);
+  box-shadow: 0 10px 40px rgba(139,92,246,.45), inset 0 1px 0 rgba(255,255,255,.7);
+  transition: transform .4s var(--ease-spring), box-shadow .4s;
+}
+.unlock-btn::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.8), transparent);
+  transform: skewX(-20deg); animation: sweep 3.2s ease-in-out infinite;
+}
+@keyframes sweep { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+.unlock-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 50px rgba(139,92,246,.6), inset 0 1px 0 rgba(255,255,255,.7); }
+.unlock-btn:active { transform: scale(.97); }
+.unlock-btn span { position: relative; z-index: 1; padding-left: .4em; }
+.gate-hint { margin: 22px 0 0; font-family: var(--mono); font-size: 11px; color: var(--text-3); letter-spacing: .08em; transition: color .3s; }
+.gate-hint.err { color: #FDA4AF; }
+.gate-alt {
+  display: inline-block; margin-top: 18px; font-size: 12px; color: var(--text-3);
+  border-bottom: 1px dashed rgba(232,226,255,.22); padding-bottom: 2px; transition: color .3s, border-color .3s;
+}
+.gate-alt:hover { color: var(--text-2); border-color: var(--line-2); }

@@ -3,50 +3,47 @@
 > 一个把私有书签「加密托管」在 GitHub Pages 上的只读查看器。
 > 数据来自 WebDAV，本站不采集、不上传、不写回任何内容。
 
-当前版本 **v2.4.0**
+当前版本 **v3.0.0**
+
+[在线打开收藏夹](https://adolfsu.github.io/ouyang-bookmarks-viewer/) · [经典版](https://adolfsu.github.io/ouyang-bookmarks-viewer/classic.html) · [GitHub 仓库](https://github.com/adolfsu/ouyang-bookmarks-viewer) · [CNB 仓库](https://cnb.cool/adolfsu/ouyang-bookmarks-viewer)
 
 ---
 
 ## 这是什么
 
-书签平时存在自己的 WebDAV 目录里（由 HamHome 之类的工具同步）。本项目通过 GitHub Actions 手动触发一次拉取，把书签与分类合并后 **在 CI 里加密**，只把密文 `data/encrypted.json` 提交进仓库；GitHub Pages 托管一个纯静态页面，浏览器里输入密码后 **在本地解密并渲染**。
+书签平时存在自己的 WebDAV 目录里（由 HamHome 之类的工具同步）。本项目通过 GitHub Actions 手动触发一次拉取，把书签与分类合并后 **在 CI 里加密**，只把密文 `data/encrypted.json` 提交进仓库；GitHub Pages 托管纯静态页面，浏览器里输入密码后 **在本地解密并渲染**。
 
 结果就是：站点是公开的，内容却不是——没有密码的人只会看到一个密码框。
 
 ## 功能特性
 
-- **密码门 + 本地解密**：AES-256-GCM，密钥由 PBKDF2-HMAC-SHA256 派生，解密全部在浏览器 WebCrypto 内完成，密码不上传、不落盘（仅存 localStorage 便于自动登录）
-- **抽屉式筛选**：左侧滑出抽屉，分类按 `/` 自动拆成两级目录（可折叠、可整组筛选），标签支持搜索 + 展开全部
-- **内容筛选**：规则式屏蔽——开启的规则会隐藏带有指定标签的条目；内置「SFW 模式」（屏蔽成人内容相关标签，首次使用默认开启），支持自定义新增规则、增删标签，三种浏览模式与全部计数联动
-- **四种排序**：最近更新 / 最近添加 / 标题 A→Z / 按分类，选择记入 localStorage，下次打开保持
-- **书签明细页**：点击卡片进入全屏明细（`#/b/<id>` 路由，支持返回键、可单独收藏），展示完整标题、完整描述、完整网址、分类与全部标签
-- **双跳转入口**：卡片右下角 `↗` 直接打开原站；明细页底部主按钮「打开网站」+ 次按钮「复制链接」
-- **搜索**：标题 / 网址 / 描述 / 标签四字段匹配，120ms 防抖，命中处高亮并回报命中条数，筛选条件以 chip 形式常驻顶栏可单独移除
-- **来源可辨识**：GitHub / GitLab / Gitee / HuggingFace 的条目显示 `owner/repo` 而非清一色的域名，卡片之间不再靠猜
-- **标签去噪**：只出现一次的标签不进列表（实测占 48%），但仍可通过标签搜索框检索到
-- **三种浏览模式**（抽屉 → 界面，首次访问默认极简，选择记住）：
-  - **极简**：黑白双色、零装饰，网格底纹 / 扫光 / 彩色图标全部关闭，只留内容
-  - **经典**：蓝黑科幻卡片网格，动效体系完整保留
-  - **档案馆**：卷宗式浏览——馆藏总目（22 卷带专属色带与编号）→ 卷宗内页（卷内目录 + 档案卡 + 活跃/沉睡印章 + 左右滑动切卷）→ 档案卡（OY 编号按收录顺序编排、新收印章、同卷上一件/下一件导航）；搜索与筛选命中自动变为「检索结果」虚拟卷
-- **暗色科幻视觉**：蓝黑配色、网格底纹、等宽字体元信息、卡片扫光；动效包含滚动浮现、按压反馈、弹性选中、明细级联入场，抽屉内可一键开关（系统「减少动态效果」决定初始值），全部动效均可关闭
-- **响应式**：1 / 2 / 3 列自适应，移动端安全区适配
+- **密码门与本地解密**。浏览器使用 PBKDF2-HMAC-SHA256 和 AES-256-GCM 解密书签，兼容原始格式和 v2 gzip 压缩格式。解锁后，此浏览器会在 localStorage 保存访问密码，方便下次自动解锁。
+- **极光玻璃主界面（`index.html`）**：WebGL fbm 极光着色器背景、解锁粒子爆发、玻璃卡片（桌面端 3D 倾斜与聚光，触屏自动拍平）、View Transitions 共享元素过渡；提供 **全效 / 流畅 / 安静** 三档动效（触屏默认流畅档，含 FPS 自动降档保护）
+- **标签交互**：顶部双行热门标签带支持手指自由滑动与自动滚动；提供「全部标签」底部抽屉（`#/tags` 路由，支持关键词即时筛选、回车直达与手机返回键关闭）
+- **两级分类导轨 + 四种排序**：顶部分类导轨带弹性滑块，选中父分类时展开二级子分类条；支持最近更新 / 最近添加 / 标题 A→Z / 按分类排序，选择记入 localStorage
+- **内容筛选**：规则式屏蔽——开启的规则会隐藏带有指定标签的条目；内置「SFW 模式」（首次默认开启），可在筛选面板（`#/filters`）一键开关，完整规则编辑可在经典版抽屉完成，两边 localStorage 互通
+- **书签明细页**：点击卡片进入明细弹窗（`#/b/<id>` 路由，支持返回键、可单独收藏），展示完整标题、描述、网址、分类与标签；卡片右下角 `↗` 可直接打开原站，明细页支持一键复制链接
+- **经典极简版（`classic.html`）**：保留黑白极简单文件版本作为备用入口，不支持 ES Module 的旧浏览器也会自动跳转，且与极光版共享密码、排序与内容筛选设置
+- **来源可辨识与分批渲染**：GitHub / GitLab / Gitee / HuggingFace 显示 `owner/repo`；列表按 36 条分批渲染并随滚动自动加载，兼顾长列表流畅度
 
 ## 交互模型
 
 ```
-主界面（卡片网格）
- ├─ 点击卡片任意位置 ─────→ 明细页 ──「打开网站」──→ 原站
- ├─ 点击卡片右下角 ↗ ─────────────────────────────→ 原站
- └─ 点击顶栏 ☰ ──────────→ 抽屉（排序 / 分类 / 标签）
+主界面（极光玻璃卡片网格）
+ ├─ 点击卡片任意位置 ─────→ 明细面板 ──「打开网站」──→ 原站
+ ├─ 点击卡片右下角 ↗ ───────────────────────────────→ 原站
+ ├─ 点击 # / 全部标签 ────→ 全部标签抽屉（#/tags）
+ ├─ 点击结果栏「内容筛选」─→ 筛选开关面板（#/filters）
+ └─ 页脚 / 解锁页入口 ────→ 经典极简版（classic.html）
 ```
 
 ## 架构与数据流
 
 ```mermaid
 flowchart LR
-  A["WebDAV<br/>meta.json + categories.json"] -->|curl 拉取| B["GitHub Actions<br/>合并 + AES-GCM 加密"]
+  A["WebDAV<br/>meta.json + categories.json"] -->|curl 拉取| B["GitHub Actions<br/>合并 + gzip + AES-GCM 加密"]
   B -->|提交密文| C["data/encrypted.json"]
-  C --> D["GitHub Pages<br/>index.html"]
+  C --> D["GitHub Pages<br/>index.html / classic.html"]
   D -->|输入密码| E["浏览器 WebCrypto<br/>PBKDF2 → 解密 → 渲染"]
 ```
 
@@ -54,11 +51,15 @@ flowchart LR
 
 ```
 .
-├── index.html               # 单文件应用：样式 + 逻辑 + 视图
+├── index.html               # 极光玻璃主界面
+├── classic.html             # 经典极简版（单文件，作备用入口）
+├── css/                     # 极光版样式（base / gate / main / cards）
+├── js/                      # 极光版脚本（app / aurora / fx）
 ├── data/
 │   └── encrypted.json       # 唯一数据文件（密文，v/salt/iv/ct）
-├── .github/workflows/
-│   └── sync.yml             # 手动触发的同步 + 加密流水线
+├── .github/
+│   ├── workflows/sync.yml   # 手动触发的同步流水线
+│   └── scripts/sync_data.py # 合并 + 变化比对 + 缩水检查 + 压缩加密
 └── README.md
 ```
 
@@ -79,7 +80,11 @@ Pages 侧：**Settings → Pages → Source: Deploy from a branch → main / (ro
 
 进入 **Actions → Sync bookmarks from WebDAV → Run workflow**。
 
-流水线会依次：拉取两个 JSON → 校验非空且形如 JSON → 合并为 `{bookmarks, categories, updatedAt}` → 加密写入 `data/encrypted.json` → 若有变化则自动提交。
+流水线会依次：拉取两个 JSON → 校验非空且形如 JSON → 用同一密码解密旧的 `data/encrypted.json` 做比对 → 合并为 `{bookmarks, categories, updatedAt}` → gzip 压缩后加密写入 → 有变化才提交。
+
+- **无变化不提交**：书签与分类和旧数据完全一致时不写文件，也不产生提交
+- **缩水保护**：有效书签数比旧版少 30% 以上（旧版不足 20 条时只拦截变成 0 条的情况）会直接中止，防止 WebDAV 异常返回的空数据覆盖线上数据；确实是有意删除的话，运行时勾选 `force`
+- 换了 `BOOKMARK_PASSWORD` 后旧文件解不开，这一次会跳过比对与缩水检查，直接用新密码重写
 
 > 已刻意**不配置定时任务**：数据只在需要时手动刷新，避免无意义提交与噪音历史。
 > 流水线日志只打印条目数量，不打印任何书签内容。
@@ -90,7 +95,7 @@ Pages 侧：**Settings → Pages → Source: Deploy from a branch → main / (ro
 |---|---|
 | 传输 | 全站 HTTPS（GitHub Pages） |
 | 存储 | 仓库内只有密文；明文 `meta.json` 从不提交（历史提交核查为 0 次） |
-| 加密 | PBKDF2-SHA256（100,000 次迭代）派生 256 位密钥，AES-GCM 加密，12 字节随机 IV |
+| 加密 | 明文先 gzip，再用 PBKDF2-SHA256（100,000 次迭代）派生的 256 位密钥做 AES-GCM 加密，12 字节随机 IV |
 | 解密 | 浏览器本地 WebCrypto，密码仅保存在本机 localStorage |
 | 凭据 | WebDAV 账号密码与站点密码均为 GitHub Secrets，不进代码 |
 
@@ -98,7 +103,7 @@ Pages 侧：**Settings → Pages → Source: Deploy from a branch → main / (ro
 
 ## 数据结构
 
-`data/encrypted.json` 解密后：
+`data/encrypted.json` 外层为 `{v, salt, iv, ct}`（base64）。`v: 2` 表示密文解密后是 gzip 数据，需再解压；`v: 1` 为未压缩的旧格式，前端两种都能读。解压后：
 
 ```json
 {
@@ -134,6 +139,24 @@ python -m http.server 8000
 必须通过 `localhost` 或 HTTPS 访问——`crypto.subtle` 仅在安全上下文可用，用局域网 IP 走 http 会解密失败。
 
 ## 更新记录
+
+### v3.0.0
+
+- 首页启用极光界面，可搜索书签、按分类和标签浏览，支持三档动效。
+- 经典界面保留在 `classic.html`。两个入口读取同一份加密数据，共享已保存的访问密码和筛选设置。
+
+### v2.5.0
+
+- 只保留极简界面：移除「经典」与「档案馆」两种浏览模式及其样式、卷宗路由 `#/c/`、OY 编号与滑动切卷
+- 极简主题改为独立的浅色配色，不再是叠加在深色主题上的覆盖层
+- 旧的浏览模式偏好 `ouyang-view` 会在打开页面时自动清除
+
+### v2.4.1
+
+- 同步流水线：数据无变化时不再提交（之前因为时间戳和随机 IV，每次运行都会产生提交）
+- 同步流水线：有效书签数骤减时中止，可用 `force` 输入强制写入
+- 数据格式 v2：加密前 gzip 压缩，下载体积明显变小；前端兼容 v1
+- 数据文件改用 `no-cache` 请求，未变化时走 304 复用浏览器缓存，不再每次完整下载
 
 ### v2.4.0 — 2026-11-03
 

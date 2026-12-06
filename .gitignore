@@ -1,0 +1,9 @@
+# Local WebDAV downloads and other unencrypted data
+/data/*
+!/data/encrypted.json
+
+# Local configuration and Python cache
+.env
+.env.*
+__pycache__/
+*.pyc
