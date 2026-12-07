@@ -94,13 +94,13 @@
 <!-- 明细 -->
 <div class="detail" id="detail" hidden>
   <div class="detail-backdrop" data-close></div>
-  <article class="detail-panel" id="detail-panel"></article>
+  <article class="detail-panel" id="detail-panel" role="dialog" aria-modal="true" aria-label="书签明细"></article>
 </div>
 
 <!-- 全部标签 -->
 <div class="sheet" id="tag-sheet" hidden>
   <div class="sheet-backdrop" data-close></div>
-  <div class="sheet-panel" role="dialog" aria-label="全部标签">
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="全部标签">
     <div class="sheet-grip"></div>
     <div class="sheet-head"><h3>全部标签<i id="tag-count"></i></h3><button class="icon-btn" data-close aria-label="关闭">✕</button></div>
     <label class="search sheet-search">
@@ -116,7 +116,7 @@
 <!-- 内容筛选 -->
 <div class="sheet" id="filter-sheet" hidden>
   <div class="sheet-backdrop" data-close></div>
-  <div class="sheet-panel" role="dialog" aria-label="内容筛选">
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="内容筛选">
     <div class="sheet-grip"></div>
     <div class="sheet-head"><h3>内容筛选<i id="filter-count"></i></h3><button class="icon-btn" data-close aria-label="关闭">✕</button></div>
     <div class="filter-list" id="filter-list"></div>
