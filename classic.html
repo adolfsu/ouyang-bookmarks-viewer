@@ -373,11 +373,11 @@
     <h1>欧阳的收藏夹</h1>
     <p class="gate-sub">Private Bookmark Vault</p>
     <form id="gate-form" autocomplete="off">
-      <input type="password" id="pwd" placeholder="请输入访问密码" autocomplete="current-password" />
-      <button type="submit" id="btn-unlock">校验并解密</button>
+      <p class="gate-welcome">欢迎回来，发现你的收藏</p>
+      <button type="submit" id="btn-unlock">进入收藏夹</button>
     </form>
     <p class="gate-err" id="gate-err"></p>
-    <p class="gate-hint"><span id="gate-hint">AES-256-GCM · 本地解密</span> · <a href="index.html" style="color:inherit;text-decoration:underline;text-underline-offset:3px">返回极光版</a></p>
+    <p class="gate-hint"><span id="gate-hint">无需密码 · 即刻浏览</span> · <a href="index.html" style="color:inherit;text-decoration:underline;text-underline-offset:3px">返回极光版</a></p>
   </div>
 </div>
 
@@ -493,7 +493,7 @@
   'use strict';
 
   var VERSION = '2.5.0';
-  var LS_KEY = 'ouyang-pwd';
+
   var ANIM_KEY = 'ouyang-anim';
   var FILTER_KEY = 'ouyang-filters-v1';
 
@@ -557,12 +557,6 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
-  function b64ToBytes(b64) {
-    if (typeof Uint8Array.fromBase64 === 'function') return Uint8Array.fromBase64(b64);
-    var bin = atob(b64), arr = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    return arr;
-  }
   function safeUrl(u) {
     try {
       var p = new URL(u).protocol;
@@ -619,128 +613,13 @@
     toast._t = setTimeout(function () { t.classList.remove('on'); }, 1600);
   }
 
-  // 与极光版共享 IndexedDB 密钥缓存，二次打开直接跳过 PBKDF2
-  var KEY_DB = 'ouyang-vault-keys', KEY_STORE = 'keys';
-  function openKeyDB() {
-    if (typeof indexedDB === 'undefined') return Promise.resolve(null);
-    return new Promise(function (resolve) {
-      var done = false;
-      function finish(v) { if (!done) { done = true; clearTimeout(t); resolve(v); } }
-      var t = setTimeout(function () { finish(null); }, 500);
-      try {
-        var req = indexedDB.open(KEY_DB, 1);
-        req.onupgradeneeded = function () {
-          if (!req.result.objectStoreNames.contains(KEY_STORE)) req.result.createObjectStore(KEY_STORE);
-        };
-        req.onsuccess = function () { finish(req.result); };
-        req.onerror = function () { finish(null); };
-        req.onblocked = function () { finish(null); };
-      } catch (e) { finish(null); }
-    });
-  }
-  function readCachedKey() {
-    return openKeyDB().then(function (db) {
-      if (!db) return null;
-      return new Promise(function (resolve) {
-        try {
-          var req = db.transaction(KEY_STORE, 'readonly').objectStore(KEY_STORE).get('aes');
-          req.onsuccess = function () { db.close(); resolve(req.result || null); };
-          req.onerror = function () { db.close(); resolve(null); };
-        } catch (e) { db.close(); resolve(null); }
+  function fetchData() {
+    return fetch('data/bookmarks.json', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        if (!Array.isArray(data.bookmarks) || !Array.isArray(data.categories)) throw new Error('书签数据格式不正确');
+        return data;
       });
-    });
-  }
-  function writeCachedKey(fp, key) {
-    openKeyDB().then(function (db) {
-      if (!db) return;
-      try {
-        var tx = db.transaction(KEY_STORE, 'readwrite');
-        tx.objectStore(KEY_STORE).put({ fp: fp, key: key }, 'aes');
-        tx.oncomplete = tx.onerror = tx.onabort = function () { db.close(); };
-      } catch (e) { db.close(); }
-    });
-  }
-  function clearCachedKey() {
-    openKeyDB().then(function (db) {
-      if (!db) return;
-      try {
-        var tx = db.transaction(KEY_STORE, 'readwrite');
-        tx.objectStore(KEY_STORE).delete('aes');
-        tx.oncomplete = tx.onerror = tx.onabort = function () { db.close(); };
-      } catch (e) { db.close(); }
-    });
-  }
-  function keyFingerprint(salt, iter, pwd) {
-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + '\0' + iter + '\0' + pwd))
-      .then(function (buf) {
-        var u8 = new Uint8Array(buf), hex = '';
-        for (var i = 0; i < u8.length; i++) hex += (u8[i] < 16 ? '0' : '') + u8[i].toString(16);
-        return hex;
-      });
-  }
-
-  var prefetchedEnc = (window.crypto && window.crypto.subtle)
-    ? fetch('data/encrypted.json', { cache: 'no-cache' })
-        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .catch(function (e) { return { _err: e }; })
-    : null;
-
-  function fetchEncrypted() {
-    if (prefetchedEnc) {
-      var p = prefetchedEnc; prefetchedEnc = null;
-      return p.then(function (res) {
-        if (res && !res._err) return res;
-        return fetch('data/encrypted.json', { cache: 'no-cache' })
-          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
-      });
-    }
-    return fetch('data/encrypted.json', { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
-  }
-
-  function decryptData(password, enc) {
-    var iter = Number(enc.iter) || 100000;
-    var iv = b64ToBytes(enc.iv), ct = b64ToBytes(enc.ct);
-    var fpVal = '';
-    return keyFingerprint(enc.salt, iter, password)
-      .then(function (fp) { fpVal = fp; return readCachedKey(); })
-      .then(function (cached) {
-        if (cached && cached.fp === fpVal && cached.key) {
-          return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, cached.key, ct)
-            .catch(function () { clearCachedKey(); return null; });
-        }
-        return null;
-      })
-      .then(function (buf) {
-        if (buf) return buf;
-        var derivedKey = null;
-        return crypto.subtle.importKey('raw', new TextEncoder().encode(password), { name: 'PBKDF2' }, false, ['deriveKey'])
-          .then(function (km) {
-            return crypto.subtle.deriveKey(
-              { name: 'PBKDF2', salt: b64ToBytes(enc.salt), iterations: iter, hash: 'SHA-256' },
-              km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
-            );
-          })
-          .then(function (key) {
-            derivedKey = key;
-            return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct);
-          })
-          .then(function (plain) {
-            writeCachedKey(fpVal, derivedKey);
-            return plain;
-          });
-      })
-      // v2 起明文在加密前做了 gzip；v1 未压缩
-      .then(function (buf) { return (enc.v || 1) >= 2 ? gunzip(buf) : buf; })
-      .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
-  }
-
-  function gunzip(buf) {
-    if (typeof DecompressionStream === 'undefined') {
-      return Promise.reject(new Error('浏览器不支持 DecompressionStream，请升级浏览器'));
-    }
-    var stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return new Response(stream).arrayBuffer();
   }
 
   function ingest(data) {
@@ -768,19 +647,17 @@
     }
   }
 
-  function tryUnlock(pwd) {
+  function enterCollection() {
     var btn = $('btn-unlock'), err = $('gate-err');
-    if (!pwd) { err.textContent = '请输入密码'; return; }
+    if (btn.disabled) return;
     err.textContent = '';
     btn.disabled = true;
-    btn.textContent = '解密中…';
-    fetchEncrypted()
-      .then(function (enc) { return decryptData(pwd, enc); })
+    btn.textContent = '加载中…';
+    fetchData()
       .then(function (data) {
         ingest(data);
         computeFilters();
         buildIndex();
-        try { localStorage.setItem(LS_KEY, pwd); } catch (e) {}
         $('gate').classList.add('leave');
         setTimeout(function () { $('gate').classList.add('hidden'); }, 300);
         $('app').classList.remove('hidden');
@@ -790,18 +667,12 @@
         renderList();
         route(true);
         btn.disabled = false;
-        btn.textContent = '校验并解密';
+        btn.textContent = '进入收藏夹';
       })
       .catch(function (e) {
         btn.disabled = false;
-        btn.textContent = '校验并解密';
-        if (e && e.name === 'OperationError') {
-          try { localStorage.removeItem(LS_KEY); } catch (er) {}
-          clearCachedKey();
-          err.textContent = '密码不正确，请重试';
-        } else {
-          err.textContent = '密码错误或数据加载失败';
-        }
+        btn.textContent = '进入收藏夹';
+        err.textContent = '数据加载失败，请重试';
         $('gate-hint').textContent = String((e && e.message) || e).slice(0, 64);
       });
   }
@@ -1165,7 +1036,7 @@
 
   $('gate-form').addEventListener('submit', function (e) {
     e.preventDefault();
-    tryUnlock($('pwd').value);
+    enterCollection();
   });
 
   $('btn-drawer').addEventListener('click', openDrawer);
@@ -1464,17 +1335,8 @@
 
   window.addEventListener('hashchange', function () { route(false); });
 
-  if (!window.crypto || !window.crypto.subtle) {
-    $('gate-hint').textContent = '需通过 HTTPS 访问才能解密';
-  }
-  var saved = null;
-  try { saved = localStorage.getItem(LS_KEY); } catch (e) {}
-  if (saved) {
-    $('pwd').value = saved;
-    tryUnlock(saved);
-  } else {
-    setTimeout(function () { $('pwd').focus(); }, 200);
-  }
+  try { localStorage.removeItem('ouyang-pwd'); indexedDB.deleteDatabase('ouyang-vault-keys'); } catch (e) {}
+
 })();
 </script>
 </body>

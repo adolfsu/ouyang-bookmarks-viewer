@@ -2,9 +2,9 @@ import { startAurora } from './aurora.js';
 import { scramble, countUp, stopCountUp, burst, bindTilt, cursorGlow, hueOf, quiet, lite } from './fx.js';
 
 const VERSION = '3.0.0';
-const DATA_URL = 'data/encrypted.json';
-// 与经典版共用同一套本地存储：密码、排序、内容筛选两边互通
-const LS = { pwd: 'ouyang-pwd', sort: 'ouyang-sort', filters: 'ouyang-filters-v1', fx: 'aurora-fx' };
+const DATA_URL = 'data/bookmarks.json';
+// 与经典版共享排序、内容筛选设置
+const LS = { sort: 'ouyang-sort', filters: 'ouyang-filters-v1', fx: 'aurora-fx' };
 const CHUNK = 12;  // 每块 12 张卡片（同时整除 1/2/3 列），配合 content-visibility: auto 离屏零开销
 const PAGE = 24;   // 每次追加 2 块（24 张），降低首屏与滚屏时的 DOM 与图标并发压力
 
@@ -84,121 +84,22 @@ const coll = new Intl.Collator('zh-CN');
 function toast(msg) { $toast.textContent = msg; $toast.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $toast.classList.remove('on'), 1700); }
 const canVT = () => !!document.startViewTransition && !quiet();
 
-/* ---------- 密钥缓存（IndexedDB 存不可导出的 CryptoKey，二次打开跳过 10 万次 PBKDF2） ---------- */
-const KEY_DB = 'ouyang-vault-keys', KEY_STORE = 'keys';
-function openKeyDB() {
-  if (typeof indexedDB === 'undefined') return Promise.resolve(null);
-  return new Promise(resolve => {
-    let done = false;
-    const finish = v => { if (!done) { done = true; clearTimeout(t); resolve(v); } };
-    const t = setTimeout(() => finish(null), 500);
-    try {
-      const req = indexedDB.open(KEY_DB, 1);
-      req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(KEY_STORE)) req.result.createObjectStore(KEY_STORE); };
-      req.onsuccess = () => finish(req.result);
-      req.onerror = () => finish(null);
-      req.onblocked = () => finish(null);
-    } catch { finish(null); }
-  });
+/* ---------- 明文数据 ---------- */
+async function fetchData() {
+  const response = await fetch(DATA_URL, { cache: 'no-cache' });
+  if (!response.ok) throw new Error(`数据加载失败（HTTP ${response.status}）`);
+  const data = await response.json();
+  if (!Array.isArray(data.bookmarks) || !Array.isArray(data.categories)) throw new Error('书签数据格式不正确');
+  return data;
 }
-async function readCachedKey() {
-  const db = await openKeyDB();
-  if (!db) return null;
-  return new Promise(resolve => {
-    try {
-      const req = db.transaction(KEY_STORE, 'readonly').objectStore(KEY_STORE).get('aes');
-      req.onsuccess = () => { db.close(); resolve(req.result || null); };
-      req.onerror = () => { db.close(); resolve(null); };
-    } catch { db.close(); resolve(null); }
-  });
-}
-async function writeCachedKey(fp, key) {
-  const db = await openKeyDB();
-  if (!db) return;
-  try {
-    const tx = db.transaction(KEY_STORE, 'readwrite');
-    tx.objectStore(KEY_STORE).put({ fp, key }, 'aes');
-    tx.oncomplete = tx.onerror = tx.onabort = () => db.close();
-  } catch { db.close(); }
-}
-async function clearCachedKey() {
-  const db = await openKeyDB();
-  if (!db) return;
-  try {
-    const tx = db.transaction(KEY_STORE, 'readwrite');
-    tx.objectStore(KEY_STORE).delete('aes');
-    tx.oncomplete = tx.onerror = tx.onabort = () => db.close();
-  } catch { db.close(); }
-}
-async function keyFingerprint(salt, iter, pwd) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}\0${iter}\0${pwd}`));
-  const u8 = new Uint8Array(buf);
-  let hex = '';
-  for (let i = 0; i < u8.length; i++) hex += (u8[i] < 16 ? '0' : '') + u8[i].toString(16);
-  return hex;
-}
-
-/* ---------- 解密（与同步脚本对应：PBKDF2-SHA256 → AES-256-GCM；v2 明文先 gzip） ---------- */
-function b64(s) {
-  if (typeof Uint8Array.fromBase64 === 'function') return Uint8Array.fromBase64(s);
-  const bin = atob(s), n = bin.length, out = new Uint8Array(n);
-  for (let i = 0; i < n; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
-
-// 进入页面即并行预拉取密文，避免输入完密码后再等网络往返
-let prefetchedEnc = window.crypto?.subtle
-  ? fetch(DATA_URL, { cache: 'no-cache' })
-      .then(r => r.ok ? r.json() : Promise.reject(new Error(`数据加载失败（HTTP ${r.status}）`)))
-      .catch(err => ({ _err: err }))
-  : null;
-
-async function fetchEncrypted() {
-  if (prefetchedEnc) {
-    const res = await prefetchedEnc;
-    prefetchedEnc = null;
-    if (res && !res._err) return res;
-  }
-  const r = await fetch(DATA_URL, { cache: 'no-cache' });
-  if (!r.ok) throw new Error(`数据加载失败（HTTP ${r.status}）`);
-  return r.json();
-}
-
-async function decrypt(password, enc) {
-  const iter = Number(enc.iter) || 100000;
-  const iv = b64(enc.iv), ct = b64(enc.ct);
-  const fp = await keyFingerprint(enc.salt, iter, password);
-  let buf = null;
-
-  const cached = await readCachedKey();
-  if (cached && cached.fp === fp && cached.key) {
-    try { buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, cached.key, ct); }
-    catch { clearCachedKey(); }
-  }
-  if (!buf) {
-    const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), { name: 'PBKDF2' }, false, ['deriveKey']);
-    const key = await crypto.subtle.deriveKey(
-      { name: 'PBKDF2', salt: b64(enc.salt), iterations: iter, hash: 'SHA-256' },
-      km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
-    );
-    buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
-    writeCachedKey(fp, key); // 后台写入，不阻塞首屏渲染
-  }
-  if ((enc.v || 1) >= 2) {
-    if (typeof DecompressionStream === 'undefined') throw new Error('浏览器不支持 DecompressionStream，请升级浏览器');
-    buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  }
-  return JSON.parse(new TextDecoder().decode(buf));
-}
-
-async function loadData(pwd) {
-  if (!window.crypto?.subtle) throw new Error('需通过 HTTPS 访问才能解密');
-  const enc = await fetchEncrypted();
-  try { return await decrypt(pwd, enc); }
-  catch (e) {
-    if (e.name !== 'OperationError') throw e;   // AES-GCM 校验失败 = 密码不对
-    const err = new Error('密码不正确'); err.badPwd = true; throw err;
-  }
+let prefetchedData = fetchData().catch(error => ({ error }));
+async function loadData() {
+  const pending = prefetchedData;
+  prefetchedData = null;
+  if (!pending) return fetchData();
+  const data = await pending;
+  if (data.error) throw data.error;
+  return data;
 }
 
 function ingest(data) {
@@ -380,39 +281,32 @@ function watchFps() {
   requestAnimationFrame(now => { prev = start = now; requestAnimationFrame(tick); });
 }
 
-/* ---------- 解锁 ---------- */
+/* ---------- 启动画面 ---------- */
 const gateHint = $('gate-hint'), HINT = gateHint.textContent;
-if (!window.crypto?.subtle) gateHint.textContent = '需通过 HTTPS 访问才能解密';
 let busy = false;
-function shake() { const f = $('gate-form'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
-$('gate-form').addEventListener('submit', e => { e.preventDefault(); unlock($('pwd').value, false); });
-
-async function unlock(pwd, auto) {
+$('gate-form').addEventListener('submit', e => { e.preventDefault(); enterCollection(); });
+async function enterCollection() {
   if (busy) return;
-  if (!pwd) { shake(); return; }
   busy = true;
-  $('btn-unlock').disabled = true; $('pwd').blur();
-  gateHint.classList.remove('err'); gateHint.textContent = HINT;
-  const lock = $('orb-lock');
+  const button = $('btn-unlock'), lock = $('orb-lock');
+  button.disabled = true;
+  gateHint.classList.remove('err'); gateHint.textContent = '正在加载收藏…';
   lock.classList.add('charging');
-  scramble($('gate-title'), '解密中……', 800);
+  scramble($('gate-title'), '加载中……', 800);
   aurora?.flash(.35);
-  let data;
-  try { data = await loadData(pwd); }
-  catch (err) {
-    busy = false; $('btn-unlock').disabled = false;
+  try {
+    const [data] = await Promise.all([loadData(), new Promise(resolve => setTimeout(resolve, quiet() ? 0 : 850))]);
+    ingest(data); computeFilters(); buildIndex();
+  } catch (err) {
+    busy = false; button.disabled = false;
     lock.classList.remove('charging');
     scramble($('gate-title'), '欧阳的收藏夹', 600);
-    gateHint.textContent = err.badPwd ? (auto ? '保存的密码已失效，请重新输入' : '密码不正确，请重试') : String(err.message || err).slice(0, 80);
+    gateHint.textContent = String(err.message || err).slice(0, 80);
     gateHint.classList.add('err');
-    if (err.badPwd) { store.del(LS.pwd); clearCachedKey(); if (auto) $('pwd').value = ''; }
-    if (!auto) shake();
-    if (!auto || matchMedia('(pointer: fine)').matches) { $('pwd').focus(); $('pwd').select(); }
+    button.focus();
     return;
   }
-  store.set(LS.pwd, pwd);
-  ingest(data); computeFilters(); buildIndex();
-  if (auto || quiet()) aurora?.flash(1);
+  if (quiet()) aurora?.flash(1);
   else {
     const r = lock.getBoundingClientRect();
     await burst($('burst'), r.left + r.width / 2, r.top + r.height / 2);
@@ -421,6 +315,7 @@ async function unlock(pwd, auto) {
   $('gate').classList.add('leave');
   setTimeout(() => $('gate')?.remove(), 1100);
   enterApp();
+  $search.focus({ preventScroll: true });
 }
 
 function enterApp() {
@@ -431,7 +326,7 @@ function enterApp() {
   if (heroEl && heroTitle) {
     new IntersectionObserver(([e]) => heroTitle.classList.toggle('paused', !e.isIntersecting)).observe(heroEl);
   }
-  scramble($('hero-kicker'), updatedAt ? `DECRYPTED · SYNCED ${fmtTime(ts(updatedAt))}` : 'DECRYPTED · LOCAL ONLY', 900);
+  scramble($('hero-kicker'), updatedAt ? `BOOKMARKS · SYNCED ${fmtTime(ts(updatedAt))}` : 'BOOKMARKS · LOCAL ONLY', 900);
   scramble(heroTitle, '欧阳的收藏夹', 1300);
   setTimeout(() => {
     countUp($('st-bm'), visible.length); countUp($('st-cat'), catTotalVal); countUp($('st-tag'), tagCounts.length);
@@ -1090,8 +985,7 @@ function initScrollProgress() {
   addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(flush); }, { passive: true });
 }
 
-/* ---------- 启动：应用初始动效档位，有已保存密码则自动解锁 ---------- */
+/* ---------- 启动：每次打开都保留欢迎画面 ---------- */
 setFx(fx, false);
-const saved = store.get(LS.pwd);
-if (saved) { $('pwd').value = saved; unlock(saved, true); }
-else if (matchMedia('(pointer: fine)').matches) setTimeout(() => $('pwd')?.focus(), 400);
+store.del('ouyang-pwd');
+try { indexedDB.deleteDatabase('ouyang-vault-keys'); } catch { /* 缓存不可用 */ }

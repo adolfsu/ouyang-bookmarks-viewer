@@ -23,19 +23,19 @@
 <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
 <canvas id="burst" aria-hidden="true"></canvas>
 
-<!-- 解锁页 -->
+<!-- 启动画面 -->
 <section class="gate" id="gate">
   <div class="gate-inner">
     <div class="orb-lock" id="orb-lock"><span class="orb-core"></span></div>
     <h1 class="gate-title" id="gate-title">欧阳的收藏夹</h1>
-    <p class="gate-sub">PRIVATE · BOOKMARK · VAULT</p>
+    <p class="gate-sub">PERSONAL · BOOKMARK · SPACE</p>
     <form class="gate-form" id="gate-form" autocomplete="off">
       <div class="glow-field">
-        <input type="password" id="pwd" placeholder="输入访问密码" autocomplete="current-password" />
+        <div class="welcome-field">欢迎回来，发现你的收藏</div>
       </div>
-      <button type="submit" class="unlock-btn" id="btn-unlock"><span>解锁</span></button>
+      <button type="submit" class="unlock-btn" id="btn-unlock"><span>进入收藏夹</span></button>
     </form>
-    <p class="gate-hint" id="gate-hint">AES-256-GCM · 本地解密</p>
+    <p class="gate-hint" id="gate-hint">无需密码 · 即刻浏览</p>
     <a class="gate-alt" href="classic.html">切换到经典版</a>
   </div>
 </section>
@@ -59,7 +59,7 @@
   </header>
 
   <section class="hero">
-    <p class="hero-kicker" id="hero-kicker">DECRYPTED · LOCAL ONLY</p>
+    <p class="hero-kicker" id="hero-kicker">BOOKMARKS · LOCAL ONLY</p>
     <h2 class="hero-title" id="hero-title">欧阳的收藏夹</h2>
     <div class="hero-stats">
       <div class="stat"><b id="st-bm">0</b><span>书签</span></div>

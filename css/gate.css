@@ -60,12 +60,12 @@
   animation: spin 3s linear infinite; filter: blur(.5px);
 }
 .glow-field:focus-within::before { opacity: 1; }
-.glow-field input {
+.glow-field .welcome-field {
   position: relative; width: 100%; height: 56px; border-radius: 15px; border: none; outline: none;
   padding: 0 20px; font-size: 17px; text-align: center; letter-spacing: .3em; color: var(--text);
   background: rgba(14,8,30,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
 }
-.glow-field input::placeholder { letter-spacing: .1em; color: var(--text-3); font-size: 14px; }
+.glow-field .welcome-field::placeholder { letter-spacing: .1em; color: var(--text-3); font-size: 14px; }
 .gate-form.shake { animation: shake .5s var(--ease-out); }
 @keyframes shake { 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
 
@@ -92,3 +92,6 @@
   border-bottom: 1px dashed rgba(232,226,255,.22); padding-bottom: 2px; transition: color .3s, border-color .3s;
 }
 .gate-alt:hover { color: var(--text-2); border-color: var(--line-2); }
+
+.glow-field .welcome-field { display: grid; place-items: center; font-size: 14px; letter-spacing: .1em; color: var(--text-3); }
+.unlock-btn:disabled { cursor: wait; }

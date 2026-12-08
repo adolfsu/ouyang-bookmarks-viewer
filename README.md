@@ -1,202 +1,45 @@
-# 欧阳的收藏夹 · Bookmark Vault
+# 欧阳的收藏夹 · 免密码版
 
-> 一个把私有书签「加密托管」在 GitHub Pages 上的只读查看器。
-> 数据来自 WebDAV，本站不采集、不上传、不写回任何内容。
+一个从 WebDAV 同步书签、通过静态页面浏览的收藏夹。
 
-当前版本 **v3.0.0**
+## 启动画面
 
-[在线打开收藏夹](https://adolfsu.github.io/ouyang-bookmarks-viewer/) · [经典版](https://adolfsu.github.io/ouyang-bookmarks-viewer/classic.html) · [GitHub 仓库](https://github.com/adolfsu/ouyang-bookmarks-viewer) · [CNB 仓库](https://cnb.cool/adolfsu/ouyang-bookmarks-viewer)
+`index.html` 保留原极光背景、光球、渐变标题、入场动画、按钮扫光、粒子爆发与淡出过渡。原密码框改为同样布局的欢迎栏，点击“进入收藏夹”加载数据。每次打开都会显示启动画面，无需密码。经典版 `classic.html` 同样无需密码。
 
----
+支持原有搜索、分类、标签、内容筛选、排序、详情及动效档位。排序和筛选设置仍由两个版本共享。
 
-## 这是什么
+## 从坚果云同步
 
-书签平时存在自己的 WebDAV 目录里（由 HamHome 之类的工具同步）。本项目通过 GitHub Actions 手动触发一次拉取，把书签与分类合并后 **在 CI 里加密**，只把密文 `data/encrypted.json` 提交进仓库；GitHub Pages 托管纯静态页面，浏览器里输入密码后 **在本地解密并渲染**。
+1. 将本地修改上传到你自己的 GitHub 仓库。
+2. 在仓库 Settings → Secrets and variables → Actions 配置或保留：
+   - `WEBDAV_URL`：原有 WebDAV 地址。
+   - `WEBDAV_USER`：WebDAV 用户名。
+   - `WEBDAV_PASS`：WebDAV 密码或应用密码。
+3. 在 Actions → Sync bookmarks from WebDAV → Run workflow 手动运行同步。
+4. 同步成功后，确认 GitHub Pages 已部署最新提交，再打开页面。
 
-结果就是：站点是公开的，内容却不是——没有密码的人只会看到一个密码框。
+不再使用 `BOOKMARK_PASSWORD`，可删除原有同名 Secret。WebDAV 路径沿用原版：`HamHomeSync/bookmarks/meta.json` 和 `HamHomeSync/categories.json`。
 
-## 功能特性
+同步脚本将书签、分类合并为 `data/bookmarks.json`，前端直接读取。保留数据结构校验、无变化不提交、空书签拒绝写入、数量骤减保护；确认大量删除时可在运行 workflow 时勾选 `force`。
 
-- **密码门与本地解密**。浏览器使用 PBKDF2-HMAC-SHA256 和 AES-256-GCM 解密书签，兼容原始格式和 v2 gzip 压缩格式。解锁后，此浏览器会在 localStorage 保存访问密码，方便下次自动解锁。
-- **极光玻璃主界面（`index.html`）**：WebGL fbm 极光着色器背景、解锁粒子爆发、玻璃卡片（桌面端 3D 倾斜与聚光，触屏自动拍平）、View Transitions 共享元素过渡；提供 **全效 / 流畅 / 安静** 三档动效（触屏默认流畅档，含 FPS 自动降档保护）
-- **标签交互**：顶部双行热门标签带支持手指自由滑动与自动滚动；提供「全部标签」底部抽屉（`#/tags` 路由，支持关键词即时筛选、回车直达与手机返回键关闭）
-- **两级分类导轨 + 四种排序**：顶部分类导轨带弹性滑块，选中父分类时展开二级子分类条；支持最近更新 / 最近添加 / 标题 A→Z / 按分类排序，选择记入 localStorage
-- **内容筛选**：规则式屏蔽——开启的规则会隐藏带有指定标签的条目；内置「SFW 模式」（首次默认开启），可在筛选面板（`#/filters`）一键开关，完整规则编辑可在经典版抽屉完成，两边 localStorage 互通
-- **书签明细页**：点击卡片进入明细弹窗（`#/b/<id>` 路由，支持返回键、可单独收藏），展示完整标题、描述、网址、分类与标签；卡片右下角 `↗` 可直接打开原站，明细页支持一键复制链接
-- **经典极简版（`classic.html`）**：保留黑白极简单文件版本作为备用入口，不支持 ES Module 的旧浏览器也会自动跳转，且与极光版共享密码、排序与内容筛选设置
-- **来源可辨识与分批渲染**：GitHub / GitLab / Gitee / HuggingFace 显示 `owner/repo`；列表按 36 条分批渲染并随滚动自动加载，兼顾长列表流畅度
+仓库当前的 `data/bookmarks.json` 是空的初始文件，首次同步后填入真实书签。`data/encrypted.json` 是原仓库遗留密文，已不再使用，保留以便备份。
 
-## 交互模型
+**本版本书签以明文保存，公开仓库或公开站点上的书签可被直接读取。** WebDAV 凭据仍只存放在 GitHub Secrets 中。
 
-```
-主界面（极光玻璃卡片网格）
- ├─ 点击卡片任意位置 ─────→ 明细面板 ──「打开网站」──→ 原站
- ├─ 点击卡片右下角 ↗ ───────────────────────────────→ 原站
- ├─ 点击 # / 全部标签 ────→ 全部标签抽屉（#/tags）
- ├─ 点击结果栏「内容筛选」─→ 筛选开关面板（#/filters）
- └─ 页脚 / 解锁页入口 ────→ 经典极简版（classic.html）
-```
+## 本地运行
 
-## 架构与数据流
+在项目目录运行 `python -m http.server 8000`，再访问 `http://localhost:8000`。请通过 HTTP 服务打开页面，以便加载 JavaScript 模块和 JSON。
 
-```mermaid
-flowchart LR
-  A["WebDAV<br/>meta.json + categories.json"] -->|curl 拉取| B["GitHub Actions<br/>合并 + gzip + AES-GCM 加密"]
-  B -->|提交密文| C["data/encrypted.json"]
-  C --> D["GitHub Pages<br/>index.html / classic.html"]
-  D -->|输入密码| E["浏览器 WebCrypto<br/>PBKDF2 → 解密 → 渲染"]
-```
+## 文件
 
-## 目录结构
+- `index.html`、`css/`、`js/`：极光版。
+- `classic.html`：经典版。
+- `data/bookmarks.json`：页面使用的书签、分类和更新时间。
+- `.github/scripts/sync_data.py`：合并与校验。
+- `.github/workflows/sync.yml`：手动 WebDAV 同步。
 
-```
-.
-├── index.html               # 极光玻璃主界面
-├── classic.html             # 经典极简版（单文件，作备用入口）
-├── css/                     # 极光版样式（base / gate / main / cards）
-├── js/                      # 极光版脚本（app / aurora / fx）
-├── data/
-│   └── encrypted.json       # 唯一数据文件（密文，v/salt/iv/ct）
-├── .github/
-│   ├── workflows/sync.yml   # 手动触发的同步流水线
-│   └── scripts/sync_data.py # 合并 + 变化比对 + 缩水检查 + 压缩加密
-└── README.md
-```
-
-## 部署与配置
-
-在仓库 **Settings → Secrets and variables → Actions** 中配置四项：
-
-| Secret | 说明 |
-|---|---|
-| `WEBDAV_URL` | WebDAV 基础地址（不含路径） |
-| `WEBDAV_USER` | WebDAV 用户名 |
-| `WEBDAV_PASS` | WebDAV 密码 |
-| `BOOKMARK_PASSWORD` | 站点访问密码，同时用于加密 |
-
-Pages 侧：**Settings → Pages → Source: Deploy from a branch → main / (root)**。
-
-## 同步方式（手动）
-
-进入 **Actions → Sync bookmarks from WebDAV → Run workflow**。
-
-流水线会依次：拉取两个 JSON → 校验非空且形如 JSON → 用同一密码解密旧的 `data/encrypted.json` 做比对 → 合并为 `{bookmarks, categories, updatedAt}` → gzip 压缩后加密写入 → 有变化才提交。
-
-- **无变化不提交**：书签与分类和旧数据完全一致时不写文件，也不产生提交
-- **缩水保护**：有效书签数比旧版少 30% 以上（旧版不足 20 条时只拦截变成 0 条的情况）会直接中止，防止 WebDAV 异常返回的空数据覆盖线上数据；确实是有意删除的话，运行时勾选 `force`
-- 换了 `BOOKMARK_PASSWORD` 后旧文件解不开，这一次会跳过比对与缩水检查，直接用新密码重写
-
-> 已刻意**不配置定时任务**：数据只在需要时手动刷新，避免无意义提交与噪音历史。
-> 流水线日志只打印条目数量，不打印任何书签内容。
-
-## 安全模型
-
-| 层 | 做法 |
-|---|---|
-| 传输 | 全站 HTTPS（GitHub Pages） |
-| 存储 | 仓库内只有密文；明文 `meta.json` 从不提交（历史提交核查为 0 次） |
-| 加密 | 明文先 gzip，再用 PBKDF2-SHA256（100,000 次迭代）派生的 256 位密钥做 AES-GCM 加密，12 字节随机 IV |
-| 解密 | 浏览器本地 WebCrypto，密码仅保存在本机 localStorage |
-| 凭据 | WebDAV 账号密码与站点密码均为 GitHub Secrets，不进代码 |
-
-定位是「**防止随手浏览**」，不是抵御有动机的攻击者。真正需要保密的是 WebDAV 凭据——它只存在于 Secrets 中。
-
-## 数据结构
-
-`data/encrypted.json` 外层为 `{v, salt, iv, ct}`（base64）。`v: 2` 表示密文解密后是 gzip 数据，需再解压；`v: 1` 为未压缩的旧格式，前端两种都能读。解压后：
+数据结构：
 
 ```json
-{
-  "bookmarks": [
-    {
-      "id": "string(21)",
-      "url": "https://example.com",
-      "title": "标题",
-      "description": "描述文本",
-      "categoryId": "分类 id 或 null",
-      "tags": ["标签1", "标签2"],
-      "favicon": "https://...",
-      "hasSnapshot": true,
-      "createdAt": 1791984285341,
-      "updatedAt": 1791984331343,
-      "isDeleted": false
-    }
-  ],
-  "categories": [{ "id": "string(21)", "name": "一级/二级" }],
-  "updatedAt": "2026-11-03T05:25:43+00:00"
-}
+{"bookmarks": [], "categories": [], "updatedAt": ""}
 ```
-
-前端会过滤 `isDeleted`，并把含 `/` 的分类名渲染为两级目录。
-
-## 本地预览
-
-```bash
-python -m http.server 8000
-# 打开 http://localhost:8000
-```
-
-必须通过 `localhost` 或 HTTPS 访问——`crypto.subtle` 仅在安全上下文可用，用局域网 IP 走 http 会解密失败。
-
-## 更新记录
-
-### v3.0.0
-
-- 首页启用极光界面，可搜索书签、按分类和标签浏览，支持三档动效。
-- 经典界面保留在 `classic.html`。两个入口读取同一份加密数据，共享已保存的访问密码和筛选设置。
-
-### v2.5.0
-
-- 只保留极简界面：移除「经典」与「档案馆」两种浏览模式及其样式、卷宗路由 `#/c/`、OY 编号与滑动切卷
-- 极简主题改为独立的浅色配色，不再是叠加在深色主题上的覆盖层
-- 旧的浏览模式偏好 `ouyang-view` 会在打开页面时自动清除
-
-### v2.4.1
-
-- 同步流水线：数据无变化时不再提交（之前因为时间戳和随机 IV，每次运行都会产生提交）
-- 同步流水线：有效书签数骤减时中止，可用 `force` 输入强制写入
-- 数据格式 v2：加密前 gzip 压缩，下载体积明显变小；前端兼容 v1
-- 数据文件改用 `no-cache` 请求，未变化时走 304 复用浏览器缓存，不再每次完整下载
-
-### v2.4.0 — 2026-11-03
-
-- 新增「内容筛选」：规则式屏蔽，开启的规则隐藏带有指定标签的条目（抽屉 → 内容筛选）
-- 内置「SFW 模式」：屏蔽 nsfw / r18 / 18+ / 成人 / 绅士 / 里番 / 🔞 等成人内容相关标签（含常见变体的归一化匹配），**首次使用默认开启**
-- 支持自定义新增筛选规则（名称 + 标签列表）、展开编辑标签、删除规则；开关状态与规则存 localStorage
-- 隐藏条目在全站生效：列表、抽屉与卷宗计数、馆藏总目、卷内目录、同卷导航同步排除；统计条显示「已隐藏 N 条」
-- 被隐藏条目的 OY 档案编号保持稳定，开关切换不会引起编号漂移
-
-### v2.3.0 — 2026-11-03
-- 新增三种浏览模式切换（抽屉 → 界面）：极简 / 经典 / 档案馆，偏好存入 localStorage，首次访问默认极简
-- 极简模式：纯黑白主题，去除网格底纹、光效与彩色装饰，图标灰度化
-- 档案馆模式：馆藏总目（分类卷宗化 + 名称哈希专属色带 + No 编号 + 最近收录）→ 卷宗内页（卷内目录索引、档案卡、活跃/沉睡印章、左右滑动切卷）→ 档案卡明细
-- 档案编号 OY-001 起按收录顺序编排；7 天内新收录盖「新收」章；30 天内有新增的卷标「活跃」
-- 明细页在档案馆模式下新增档案条：编号、所属卷、同卷上一件 / 下一件导航
-- 搜索与筛选在档案馆模式下自动呈现为「检索结果」虚拟卷，全部既有筛选能力保持可用
-
-### v2.2.0 — 2026-11-03
-- 动效升级：卡片改为滚动浮现（进入视口才播放，首屏逐张延迟）、桌面悬停抬升、按压反馈修复（旧版 `fill: both` 导致 `:active` 失效）
-- 明细页内容级联入场；网站图标加载完成后淡入浮现
-- 标签 / 排序 chip 选中弹性动画；抽屉激活行左侧指示条滑入
-- 解锁过渡：密码页淡出、主界面淡入
-- 新增「动画效果」开关（抽屉 → 界面），选择存入 localStorage；系统减少动态效果偏好决定初始值
-- 开关关闭时全站动画时长压至 0，且卡片强制可见（不依赖 JS）
-
-### v2.1.0 — 2026-11-03
-- 新增排序：最近更新 / 最近添加 / 标题 A→Z / 按分类，偏好记入 localStorage
-- 搜索命中处高亮，并把统计条改为「命中 N 条」
-- 代码托管类站点在卡片上显示 `owner/repo`，替代清一色的域名（本项目数据里 GitHub 占 30%）
-- 标签列表只列出现 ≥2 次的标签，孤儿标签数量单独提示且仍可搜索命中
-- 切换排序后自动回到列表顶部
-
-### v2.0.0 — 2026-11-03
-- 全站视觉重做：蓝黑科幻配色、网格底纹、等宽字体元信息、卡片扫光与入场动效
-- 新增书签明细页，支持 `#/b/<id>` 路由、返回键、单条收藏
-- 卡片改为「点击看明细 + 右下角 ↗ 直接跳转」双入口
-- 分类与标签筛选改为左侧抽屉：分类两级目录、标签搜索与展开全部
-- 使用书签自带的 `favicon` 字段显示真实网站图标
-- 顶部新增筛选状态回显（可单独移除的条件 chip）
-- 键盘支持：`/` 聚焦搜索、`Esc` 关闭抽屉或明细
-
-### v1.0.0 — 2026-10-16
-- 初版：密码门、卡片网格、分类与标签筛选、搜索、WebDAV 同步 + AES-GCM 加密
