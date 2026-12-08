@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#F5F5F7" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="robots" content="noindex" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: http: data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+<title>欧阳的收藏夹 · 极简陈列</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231D1D1F'/%3E%3Cpath d='M44 48l-12-9-12 9V20a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4z' fill='none' stroke='%23FFFFFF' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="css/minimal.css" />
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#" aria-label="回到顶部">
+      <span class="brand-sq">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      </span>
+      <span>欧阳的收藏夹</span>
+    </a>
+    <label class="search-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.4-3.4"/></svg>
+      <input id="search" type="search" placeholder="搜索标题、网址、描述、标签" enterkeyhint="search" />
+    </label>
+    <button class="nav-pill" id="btn-tags">标签</button>
+    <button class="nav-pill" id="btn-filters">筛选</button>
+    <a class="nav-pill" id="btn-aurora" href="index.html?theme=aurora">极光版</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <p class="hero-kicker" id="hero-kicker">BOOKMARK GALLERY · 极简陈列</p>
+      <h1 class="hero-title">欧阳的收藏夹。<span class="hero-sub">为你整理。</span></h1>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><b id="st-bm">—</b><span>书签</span></div>
+      <div class="hstat"><b id="st-cat">—</b><span>分类</span></div>
+      <div class="hstat"><b id="st-tag">—</b><span>标签</span></div>
+    </div>
+  </section>
+
+  <section class="featured" id="featured" hidden>
+    <div class="sec-row">
+      <h2>近期精选</h2>
+      <span>左右轻滑探索</span>
+    </div>
+    <div class="feat-track" id="feat-track"></div>
+  </section>
+</div>
+
+<div class="rail-wrap">
+  <div class="wrap">
+    <div class="rail-bar">
+      <div class="rail" id="rail"><span class="rail-thumb" id="rail-thumb"></span></div>
+    </div>
+    <div class="subrail" id="subrail" hidden></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="ctrl-row" id="ctrl-row">
+    <div class="ctrl-left" id="ctrl-left"></div>
+    <div class="ctrl-right">
+      <div class="seg" id="mode-seg" role="group" aria-label="视图">
+        <button data-mode="cards" class="on">画廊</button>
+        <button data-mode="list">列表</button>
+      </div>
+      <div class="seg" id="sort-seg" role="group" aria-label="排序">
+        <button data-sort="updated">更新</button>
+        <button data-sort="created">添加</button>
+        <button data-sort="title">A-Z</button>
+        <button data-sort="cat">分类</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="grid" id="grid"></main>
+  <div class="more" id="more" hidden></div>
+
+  <footer class="foot" id="foot"></footer>
+</div>
+
+<div class="bg-dim" id="bg-dim"></div>
+
+<!-- QuickLook 详情 -->
+<section class="sheet" id="ql-sheet" role="dialog" aria-modal="true" aria-label="书签详情" tabindex="-1" inert>
+  <div class="sh-head">
+    <span id="ql-kicker">快速查看</span>
+    <button class="sh-close" data-close aria-label="关闭">✕</button>
+  </div>
+  <div class="sh-body" id="ql-body"></div>
+  <div class="sh-foot" id="ql-foot"></div>
+</section>
+
+<!-- 全部标签 -->
+<section class="sheet" id="tag-sheet" role="dialog" aria-modal="true" aria-label="全部标签" tabindex="-1" inert>
+  <div class="sh-head">
+    <span id="ts-title">全部标签</span>
+    <button class="sh-close" data-close aria-label="关闭">✕</button>
+  </div>
+  <div class="sh-body">
+    <label class="search-pill sh-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.4-3.4"/></svg>
+      <input id="tag-q" type="search" placeholder="输入关键字查找标签" enterkeyhint="go" />
+    </label>
+    <div class="group-box"><div class="tag-wrap" id="tag-wrap"></div></div>
+    <p class="sh-note" id="tag-note" hidden></p>
+    <button class="btn-gray" id="tag-clear" hidden>清除标签筛选</button>
+  </div>
+</section>
+
+<!-- 内容筛选规则管理（与极光版互通） -->
+<section class="sheet" id="filter-sheet" role="dialog" aria-modal="true" aria-label="内容筛选" tabindex="-1" inert>
+  <div class="sh-head">
+    <span id="fs-title">内容筛选</span>
+    <button class="sh-close" data-close aria-label="关闭">✕</button>
+  </div>
+  <div class="sh-body">
+    <div class="group-box" id="filter-list"></div>
+    <div class="group-box" id="filter-add" hidden>
+      <div class="add-form">
+        <input class="field-in" id="filt-name" type="text" placeholder="规则名称，如：屏蔽某类内容" />
+        <input class="field-in" id="filt-tags" type="text" placeholder="要隐藏的标签，多个用逗号分隔" />
+        <div class="add-actions">
+          <button class="btn-blue sm" id="filt-save">保存规则</button>
+          <button class="btn-gray sm" id="filt-cancel">取消</button>
+        </div>
+      </div>
+    </div>
+    <button class="link-action" id="btn-add-filter">＋ 新增自定义筛选规则</button>
+    <p class="sh-note">开启的筛选会隐藏带有对应标签的书签；点击规则名称可增删标签。设置与极光版实时互通。</p>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="js/minimal.js"></script>
+</body>
+</html>

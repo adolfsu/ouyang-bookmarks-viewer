@@ -58,7 +58,7 @@ function makeNoiseBytes() {
   return bytes;
 }
 
-export function startAurora(canvas) {
+export function startAurora(canvas, { lite: initLite = false, running: initRunning = true } = {}) {
   const opts = { antialias: false, alpha: false, depth: false, stencil: false, preserveDrawingBuffer: false, powerPreference: 'low-power' };
   const gl = canvas.getContext('webgl', opts);
   if (!gl) { document.documentElement.classList.add('no-gl'); return null; }
@@ -117,8 +117,8 @@ export function startAurora(canvas) {
   }
 
   const mouse = { x: .5, y: .6, tx: .5, ty: .6 };
-  let boost = 0, running = true, paused = false, scrolling = false;
-  let lite = false, raf = 0, timer = 0, scrollTimer = 0, resizeTimer = 0;
+  let boost = 0, running = initRunning, paused = false, scrolling = false;
+  let lite = initLite, raf = 0, timer = 0, scrollTimer = 0, resizeTimer = 0;
   let elapsed = 20, lastFrame = performance.now();
   let vw = innerWidth, vh = innerHeight, lastResizeW = 0, lastResizeH = 0;
 
@@ -255,12 +255,11 @@ export function startAurora(canvas) {
 
   return {
     flash(v = 1) {
+      if (!running || contextLost) return;
       boost = Math.max(boost, v);
-      if (running && !contextLost) {
-        scrolling = false;
-        stopLoop();
-        wake();
-      }
+      scrolling = false;
+      stopLoop();
+      wake();
     },
     setLite(on) {
       if (on === lite) return;

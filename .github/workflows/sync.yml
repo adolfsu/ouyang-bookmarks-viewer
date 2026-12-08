@@ -6,9 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: '书签数骤减时仍然写入（确认是有意删除时勾选）'
+        description: '书签数骤减或分类清空时仍然写入（确认是有意删除时勾选）'
         type: boolean
         default: false
+
+concurrency:
+  group: sync-bookmarks
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -16,6 +20,7 @@ permissions:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
 
@@ -29,21 +34,40 @@ jobs:
           WEBDAV_URL: ${{ secrets.WEBDAV_URL }}
           WEBDAV_USER: ${{ secrets.WEBDAV_USER }}
           WEBDAV_PASS: ${{ secrets.WEBDAV_PASS }}
+          SOURCE_DIR: ${{ runner.temp }}/webdav
         run: |
-          mkdir -p data
+          set -euo pipefail
+          if [ -z "$WEBDAV_URL" ] || [ -z "$WEBDAV_USER" ] || [ -z "$WEBDAV_PASS" ]; then
+            echo "ERROR: WEBDAV_URL / WEBDAV_USER / WEBDAV_PASS secrets must be configured" >&2
+            exit 1
+          fi
+          BASE_URL="${WEBDAV_URL%/}"
+          mkdir -p "$SOURCE_DIR"
+          CURL_CFG="$RUNNER_TEMP/webdav_curl.cfg"
+          trap 'rm -f "$CURL_CFG"' EXIT
+          CURL_CFG="$CURL_CFG" python -c '
+          import os
+          path = os.environ["CURL_CFG"]
+          creds = os.environ["WEBDAV_USER"] + ":" + os.environ["WEBDAV_PASS"]
+          escaped = creds.replace("\\", "\\\\").replace("\"", "\\\"")
+          fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+          with os.fdopen(fd, "w", encoding="utf-8") as f:
+              f.write("user = \"" + escaped + "\"\n")
+          '
           echo "Downloading meta.json..."
-          curl -fL --retry 2 --retry-delay 2 -sS \
-            -u "$WEBDAV_USER:$WEBDAV_PASS" \
+          curl -fL --connect-timeout 15 --max-time 60 --retry 2 --retry-delay 2 -sS \
+            -K "$CURL_CFG" \
             -w "HTTP_CODE:%{http_code} SIZE:%{size_download}\n" \
-            "$WEBDAV_URL/HamHomeSync/bookmarks/meta.json" -o data/meta.json
+            "$BASE_URL/HamHomeSync/bookmarks/meta.json" -o "$SOURCE_DIR/meta.json"
           echo "Downloading categories.json..."
-          curl -fL --retry 2 --retry-delay 2 -sS \
-            -u "$WEBDAV_USER:$WEBDAV_PASS" \
+          curl -fL --connect-timeout 15 --max-time 60 --retry 2 --retry-delay 2 -sS \
+            -K "$CURL_CFG" \
             -w "HTTP_CODE:%{http_code} SIZE:%{size_download}\n" \
-            "$WEBDAV_URL/HamHomeSync/categories.json" -o data/categories.json
+            "$BASE_URL/HamHomeSync/categories.json" -o "$SOURCE_DIR/categories.json"
 
       - name: Merge bookmarks
         env:
+          SOURCE_DIR: ${{ runner.temp }}/webdav
           FORCE: ${{ inputs.force }}
         run: python .github/scripts/sync_data.py
 

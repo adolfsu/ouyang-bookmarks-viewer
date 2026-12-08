@@ -1,6 +1,6 @@
-# Local WebDAV downloads and other unencrypted data
+# Local WebDAV downloads and other temporary data
 /data/*
-!/data/encrypted.json
+!/data/bookmarks.json
 
 # Local configuration and Python cache
 .env

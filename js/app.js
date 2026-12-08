@@ -1,10 +1,10 @@
 import { startAurora } from './aurora.js';
 import { scramble, countUp, stopCountUp, burst, bindTilt, cursorGlow, hueOf, quiet, lite } from './fx.js';
 
-const VERSION = '3.0.0';
+const VERSION = '3.1.0';
 const DATA_URL = 'data/bookmarks.json';
-// 与经典版共享排序、内容筛选设置
-const LS = { sort: 'ouyang-sort', filters: 'ouyang-filters-v1', fx: 'aurora-fx' };
+// 与极简陈列共享排序、内容筛选设置与界面偏好
+const LS = { sort: 'ouyang-sort', filters: 'ouyang-filters-v1', fx: 'aurora-fx', theme: 'ouyang-theme' };
 const CHUNK = 12;  // 每块 12 张卡片（同时整除 1/2/3 列），配合 content-visibility: auto 离屏零开销
 const PAGE = 24;   // 每次追加 2 块（24 张），降低首屏与滚屏时的 DOM 与图标并发压力
 
@@ -30,7 +30,7 @@ let hiddenSet = new Set(), visible = [], catCounts = {}, catTotalVal = 0;
 let groups = [], groupMap = {}, tagCounts = [], commonTags = [], sortedCache = {};
 const SORTS = ['updated', 'created', 'title', 'cat'];
 const state = { cat: 'all', tag: null, kw: '', sort: SORTS.includes(store.get(LS.sort)) ? store.get(LS.sort) : 'updated' };
-let openedFromList = false, lastCard = null, currentId = null, sheetPushed = false;
+let openedFromList = false, lastCard = null, currentId = null, sheetPushed = false, sheetTrigger = null;
 let prevSubGroup = null, prevSortRendered = null, prevTagRendered = Symbol();
 let pendingScrollResults = false, pendingDetailUpdate = false;
 let mqRows = [], mqObserved = false, mqVisible = true, mqPageScrolling = false;
@@ -54,7 +54,7 @@ function safeUrl(u) {
 function safeFav(u) {
   if (!u) return '';
   const s = String(u).trim();
-  if (/^data:image\/[a-z0-9.+-]+;/i.test(s)) return s;
+  if (/^data:image\/(png|jpe?g|gif|webp|avif|x-icon|vnd\.microsoft\.icon);/i.test(s)) return s;
   return safeUrl(s);
 }
 const PATH_HOSTS = new Set(['github.com', 'gitlab.com', 'gitee.com', 'huggingface.co']);
@@ -75,8 +75,8 @@ function parseUrlMeta(url) {
 }
 const ts = v => typeof v === 'number' ? v : (Date.parse(v) || 0);
 const pad = n => n < 10 ? '0' + n : '' + n;
-const fmtDate = t => { if (!t) return '—'; const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
-const fmtTime = t => { const d = new Date(t); return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const fmtDate = t => { if (!t) return '—'; const d = new Date(t); if (Number.isNaN(d.getTime())) return '—'; return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const fmtTime = t => { if (!t) return '—'; const d = new Date(t); if (Number.isNaN(d.getTime())) return '—'; return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const catName = id => catMap[id]?.name || '';
 const shortCat = name => String(name || '').split('/').pop();
 const groupOf = name => String(name || '').split('/')[0];
@@ -92,19 +92,23 @@ async function fetchData() {
   if (!Array.isArray(data.bookmarks) || !Array.isArray(data.categories)) throw new Error('书签数据格式不正确');
   return data;
 }
-let prefetchedData = fetchData().catch(error => ({ error }));
+let prefetchedData = fetchData().then(data => ({ ok: true, data }), error => ({ ok: false, error }));
 async function loadData() {
   const pending = prefetchedData;
   prefetchedData = null;
   if (!pending) return fetchData();
-  const data = await pending;
-  if (data.error) throw data.error;
-  return data;
+  const res = await pending;
+  if (!res.ok) throw res.error;
+  return res.data;
 }
 
 function ingest(data) {
   categories = data.categories || [];
-  catMap = Object.fromEntries(categories.map(c => [c.id, c]));
+  catMap = Object.create(null);
+  for (let i = 0; i < categories.length; i++) {
+    const c = categories[i];
+    if (c && c.id != null) catMap[c.id] = c;
+  }
   updatedAt = data.updatedAt || '';
   const raw = data.bookmarks || [];
   bookmarks = [];
@@ -232,8 +236,6 @@ function getSorted(mode) {
 }
 
 /* ---------- 动效档位：全效 / 流畅 / 安静 ---------- */
-const aurora = startAurora($('aurora'));
-cursorGlow($('cursor-glow'));
 const FX = {
   full:  { name: '全效模式：背景与动效全开', icon: '<path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/>' },
   lite:  { name: '流畅模式：保留极光，精简特效', icon: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>' },
@@ -245,6 +247,8 @@ if (!FX[fx]) {   // 没选过：系统要求减少动态 → 安静；触屏/粗
   fx = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'quiet'
     : matchMedia('(hover: none), (pointer: coarse)').matches ? 'lite' : 'full';
 }
+const aurora = startAurora($('aurora'), { lite: fx === 'lite', running: fx !== 'quiet' });
+cursorGlow($('cursor-glow'));
 function setFx(m, announce = true) {
   fx = m;
   root.classList.toggle('quiet', m === 'quiet');
@@ -282,7 +286,7 @@ function watchFps() {
 }
 
 /* ---------- 启动画面 ---------- */
-const gateHint = $('gate-hint'), HINT = gateHint.textContent;
+const gateHint = $('gate-hint');
 let busy = false;
 $('gate-form').addEventListener('submit', e => { e.preventDefault(); enterCollection(); });
 async function enterCollection() {
@@ -292,10 +296,10 @@ async function enterCollection() {
   button.disabled = true;
   gateHint.classList.remove('err'); gateHint.textContent = '正在加载收藏…';
   lock.classList.add('charging');
-  scramble($('gate-title'), '加载中……', 800);
+  scramble($('gate-title'), '加载中……', 500);
   aurora?.flash(.35);
   try {
-    const [data] = await Promise.all([loadData(), new Promise(resolve => setTimeout(resolve, quiet() ? 0 : 850))]);
+    const [data] = await Promise.all([loadData(), new Promise(resolve => setTimeout(resolve, quiet() ? 0 : 250))]);
     ingest(data); computeFilters(); buildIndex();
   } catch (err) {
     busy = false; button.disabled = false;
@@ -306,8 +310,7 @@ async function enterCollection() {
     button.focus();
     return;
   }
-  if (quiet()) aurora?.flash(1);
-  else {
+  if (!quiet()) {
     const r = lock.getBoundingClientRect();
     await burst($('burst'), r.left + r.width / 2, r.top + r.height / 2);
     aurora?.flash(1.4);
@@ -315,7 +318,7 @@ async function enterCollection() {
   $('gate').classList.add('leave');
   setTimeout(() => $('gate')?.remove(), 1100);
   enterApp();
-  $search.focus({ preventScroll: true });
+  if (matchMedia('(pointer: fine)').matches) $search.focus({ preventScroll: true });
 }
 
 function enterApp() {
@@ -326,13 +329,17 @@ function enterApp() {
   if (heroEl && heroTitle) {
     new IntersectionObserver(([e]) => heroTitle.classList.toggle('paused', !e.isIntersecting)).observe(heroEl);
   }
-  scramble($('hero-kicker'), updatedAt ? `BOOKMARKS · SYNCED ${fmtTime(ts(updatedAt))}` : 'BOOKMARKS · LOCAL ONLY', 900);
+  const syncTs = updatedAt ? ts(updatedAt) : 0;
+  const syncDate = syncTs ? fmtDate(syncTs) : '';
+  const syncTime = syncTs ? fmtTime(syncTs) : '';
+  scramble($('hero-kicker'), syncTs ? `BOOKMARKS · SYNCED ${syncTime}` : 'BOOKMARKS · LOCAL ONLY', 900);
   scramble(heroTitle, '欧阳的收藏夹', 1300);
   setTimeout(() => {
     countUp($('st-bm'), visible.length); countUp($('st-cat'), catTotalVal); countUp($('st-tag'), tagCounts.length);
   }, 250);
-  $('foot').innerHTML = `<span>v${VERSION}</span><a href="classic.html">经典版</a>`
-    + (updatedAt ? `<span>数据同步于 ${esc(fmtDate(ts(updatedAt)))} ${esc(fmtTime(ts(updatedAt)).slice(6))}</span>` : '');
+  store.set(LS.theme, 'aurora');
+  $('foot').innerHTML = `<span>v${VERSION}</span><a href="minimal.html">极简陈列</a>`
+    + (syncTs ? `<span>数据同步于 ${esc(syncDate)} ${esc(syncTime.slice(6))}</span>` : '');
   initScrollProgress();
   setTimeout(watchFps, 1500);
   route();
@@ -485,9 +492,14 @@ const syncLock = () => {
   if (locked) stopMarquee();
   else wakeMarquee();
 };
-function goSheet(name) { sheetPushed = true; location.hash = '#/' + name; }
+function goSheet(name) {
+  if (location.hash === '#/' + name) { showSheet(name); return; }
+  sheetPushed = true;
+  location.hash = '#/' + name;
+}
 function showSheet(name) {
   const el = SHEETS[name];
+  if (!openSheet() && document.activeElement instanceof HTMLElement) sheetTrigger = document.activeElement;
   hideSheets(name);
   if (!el.hidden) return;
   if (name === 'tags') { $tagQ.value = ''; renderTagList(); } else renderFilters();
@@ -497,13 +509,19 @@ function showSheet(name) {
   p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
   el.querySelector('.sheet-list, .filter-list').scrollTop = 0;
   if (name === 'tags' && matchMedia('(pointer: fine)').matches) setTimeout(() => $tagQ.focus(), 60);
+  else p.focus({ preventScroll: true });
 }
 function hideSheets(except) {
+  let closed = false;
   for (const [k, el] of Object.entries(SHEETS)) {
     if (k === except || el.hidden) continue;
-    el.querySelector('input')?.blur(); el.hidden = true;
+    el.querySelector('input')?.blur(); el.hidden = true; closed = true;
   }
   syncLock();
+  if (closed && !except && sheetTrigger?.isConnected) {
+    sheetTrigger.focus({ preventScroll: true });
+    sheetTrigger = null;
+  }
 }
 function leaveSheet() {
   hideSheets();
@@ -702,7 +720,7 @@ function cardHtml(b) {
     : '';
   return `<article class="card" tabindex="0" data-id="${esc(b.id)}" style="--hue:${b._hue}">
     <div class="card-top">${orbHtml(b)}
-      <div class="card-titles"><h3 class="card-title">${hl(b.title || b.url || '(无标题)', kw)}</h3><div class="card-host">${hl(b._dhost, kw)}</div></div></div>
+      <div class="card-titles"><h3 class="card-title">${hl(b.title || b.url || '(无标题)', kw)}</h3><div class="card-host" title="${esc(b._host)}">${hl(b._dhost, kw)}</div></div></div>
     ${b.description ? `<p class="card-desc">${hl(b.description, kw)}</p>` : ''}
     <div class="card-foot">${b._shortCat ? `<span class="chip cat">${esc(b._shortCat)}</span>` : ''}${b.tags.slice(0, 2).map(t => `<span class="chip">#${hl(t, kw)}</span>`).join('')}</div>
     ${jump}
@@ -746,7 +764,7 @@ const io = new IntersectionObserver(entries => {
          { opacity: 1, transform: 'none', filter: 'blur(0)' }];
     el.animate(frames, { duration: l ? 560 : 820, delay: Math.min(n++, 5) * 55, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
   }
-}, { rootMargin: '0px 0px -40px 0px' });
+}, { rootMargin: '0px 0px 40px 0px' });
 
 let curList = [], shown = 0;
 const moreIO = new IntersectionObserver(entries => {
@@ -824,15 +842,25 @@ function update() {
   if (!canVT()) { render(false); return; }
   const limit = lite() ? 10 : 18;
   const oldVis = visibleCards(limit);
-  const name = c => { c.style.viewTransitionName = 'c-' + c.dataset.id.replace(/[^a-zA-Z0-9_-]/g, '_'); };
-  oldVis.forEach(name);
+  const assignNames = list => {
+    const used = new Set();
+    for (let i = 0; i < list.length; i++) {
+      const c = list[i];
+      const base = 'c-' + c.dataset.id.replace(/[^a-zA-Z0-9_-]/g, '_');
+      if (used.has(base)) continue;
+      used.add(base);
+      c.style.viewTransitionName = base;
+    }
+  };
+  assignNames(oldVis);
   let newVis = [];
   const vt = document.startViewTransition(() => {
     render(true);
     newVis = visibleCards(limit);
-    newVis.forEach(name);
+    assignNames(newVis);
   });
   vt.finished.catch(() => {}).finally(() => {
+    oldVis.forEach(c => { c.style.viewTransitionName = ''; });
     newVis.forEach(c => { c.style.viewTransitionName = ''; });
   });
 }
@@ -866,6 +894,7 @@ function openDetail(id) {
     $detailPanel.innerHTML = detailHtml(b);
     $detail.hidden = false; syncLock();
     $detailPanel.scrollTop = 0;
+    $detailPanel.focus({ preventScroll: true });
   };
   if (card && canVT()) {
     card.style.viewTransitionName = 'hero-card';
@@ -875,14 +904,19 @@ function openDetail(id) {
     show(); $detailPanel.classList.remove('pop'); void $detailPanel.offsetWidth; $detailPanel.classList.add('pop');
   }
 }
-function closeDetail() {
+function closeDetail(instant = false) {
   if ($detail.hidden) return;
   const id = currentId; currentId = null;
   const hide = () => { $detail.hidden = true; syncLock(); };
   const afterClose = () => {
     if (pendingDetailUpdate) { pendingDetailUpdate = false; update(); }
+    else if (!instant && !openSheet()) {
+      const target = (lastCard && lastCard.isConnected) ? lastCard
+        : (id ? $grid.querySelector(`.card[data-id="${CSS.escape(id)}"]`) : null);
+      target?.focus({ preventScroll: true });
+    }
   };
-  const card = id ? $grid.querySelector(`.card[data-id="${CSS.escape(id)}"]`) : null;
+  const card = (!instant && id) ? $grid.querySelector(`.card[data-id="${CSS.escape(id)}"]`) : null;
   const r = card?.getBoundingClientRect();
   if (card && canVT() && r.bottom > 0 && r.top < innerHeight) {
     $detailPanel.style.viewTransitionName = 'hero-card';
@@ -894,9 +928,9 @@ function closeDetail() {
   }
 }
 function route() {
-  if ($app.hidden) return; // 未解锁时禁止通过 hash 在锁屏页之上唤起抽屉或明细
-  if (location.hash === '#/tags') { closeDetail(); showSheet('tags'); return; }
-  if (location.hash === '#/filters') { closeDetail(); showSheet('filters'); return; }
+  if ($app.hidden) return; // 未进入主界面时禁止通过 hash 唤起抽屉或明细
+  if (location.hash === '#/tags') { closeDetail(true); showSheet('tags'); return; }
+  if (location.hash === '#/filters') { closeDetail(true); showSheet('filters'); return; }
   sheetPushed = false;
   hideSheets();
   if (pendingScrollResults) {
@@ -989,3 +1023,4 @@ function initScrollProgress() {
 setFx(fx, false);
 store.del('ouyang-pwd');
 try { indexedDB.deleteDatabase('ouyang-vault-keys'); } catch { /* 缓存不可用 */ }
+if (matchMedia('(pointer: fine)').matches) $('btn-unlock')?.focus({ preventScroll: true });
