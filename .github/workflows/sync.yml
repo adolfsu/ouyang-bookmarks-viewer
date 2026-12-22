@@ -1,8 +1,10 @@
 name: Sync bookmarks from WebDAV
 
-# 仅手动触发：Actions → Sync bookmarks from WebDAV → Run workflow
-# 不配置定时任务，数据只在需要时刷新
+# 每天 06:00（Asia/Shanghai）自动同步，cron 为 UTC '0 22 * * *'
+# 也可手动触发：Actions → Run workflow
 on:
+  schedule:
+      - cron: '0 22 * * *'
   workflow_dispatch:
     inputs:
       force:
