@@ -3,7 +3,7 @@ import {
   loadSavedSort, saveSort, copyText, bindImgDelegation
 } from './vault.js';
 
-const VERSION = '3.2.0';
+const VERSION = '3.3.0';
 const HUES = [211, 245, 196, 152, 28, 342, 272, 174];
 const PAGE = 24;
 const $ = id => document.getElementById(id);

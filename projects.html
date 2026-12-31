@@ -61,7 +61,7 @@
     <p role="status">正在加载项目…</p>
     <noscript>请启用 JavaScript 查看项目。</noscript>
   </div>
-  <footer class="project-note">打开页面时从 GitHub 获取最近更新时间，CNB 为双推镜像。</footer>
+  <footer class="project-note">桌面软件从 GitHub 下载。若显示「最新发布」，当前提供的是本站核验过的版本，可前往发布页查看新版。<br>插件由本站打包。最近更新指仓库推送日期，CNB 为镜像。</footer>
 </main>
 
 <template id="project-card">
@@ -72,16 +72,44 @@
         <h3></h3>
         <code></code>
       </div>
+      <span class="project-version" hidden></span>
     </div>
     <p class="project-desc"></p>
-    <p class="project-date" hidden>最近更新 <time></time></p>
+    <div class="project-download" hidden>
+      <p class="download-info"></p>
+      <div class="download-actions">
+        <a class="download-link" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          <span></span>
+        </a>
+        <button type="button" aria-haspopup="dialog" hidden>安装说明</button>
+        <a class="release-notes" target="_blank" rel="noopener noreferrer" hidden>更新日志 ↗</a>
+      </div>
+    </div>
     <div class="project-actions">
       <a class="github" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       <a class="cnb" target="_blank" rel="noopener noreferrer">CNB ↗</a>
       <a class="online">在线查看 →</a>
+      <span class="project-date" hidden>最近更新 <time></time></span>
     </div>
   </article>
 </template>
+
+<dialog id="install-guide" aria-labelledby="guide-title">
+  <div class="guide-heading">
+    <h2 id="guide-title">安装 Edge 扩展</h2>
+    <button type="button" class="icon-btn" aria-label="关闭安装说明" autofocus>×</button>
+  </div>
+  <p class="guide-project"></p>
+  <ol>
+    <li>将 ZIP 解压到固定文件夹，安装后请保留该文件夹。</li>
+    <li>在 Edge 地址栏输入 <code>edge://extensions/</code> 并打开，启用「开发人员模式」。</li>
+    <li>点击「加载解压缩的扩展」，选择直接包含 <code>manifest.json</code> 的文件夹。</li>
+  </ol>
+  <p class="guide-note"></p>
+  <p class="guide-upgrade">升级前请先备份数据。将新版覆盖到原目录，再到扩展管理页点击「重新加载」。</p>
+  <a target="_blank" rel="noopener noreferrer">查看项目说明 ↗</a>
+</dialog>
 
 <svg class="project-symbols" width="0" height="0" aria-hidden="true">
   <path id="icon-folder" d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>
