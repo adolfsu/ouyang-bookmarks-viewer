@@ -1,7 +1,7 @@
 import { startAurora } from './aurora.js';
 import { scramble, countUp, stopCountUp, burst, bindTilt, cursorGlow, hueOf, quiet, lite } from './fx.js';
 
-const VERSION = '3.1.0';
+const VERSION = '3.2.0';
 const DATA_URL = 'data/bookmarks.json';
 // 与极简陈列共享排序、内容筛选设置与界面偏好
 const LS = { sort: 'ouyang-sort', filters: 'ouyang-filters-v1', fx: 'aurora-fx', theme: 'ouyang-theme' };

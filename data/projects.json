@@ -1,0 +1,117 @@
+{
+  "groups": [
+    {
+      "name": "电商工作",
+      "projects": [
+        {
+          "repo": "ad-ledger",
+          "name": "推广投放利润看板",
+          "desc": "抖店/拼多多/淘宝推广投放利润看板：插件采集 + 本地 bridge 汇总",
+          "github": "https://github.com/adolfsu/ad-ledger",
+          "cnbUrl": "https://cnb.cool/adolfsu/ad-ledger",
+          "icon": "chart"
+        },
+        {
+          "repo": "ecom-assistant",
+          "name": "电商运营扩展",
+          "desc": "抖店/电商运营 Edge 扩展：批量填 SKU、旧链上新、裂变链接、商品体检",
+          "github": "https://github.com/adolfsu/ecom-assistant",
+          "cnbUrl": "https://cnb.cool/adolfsu/ecom-assistant",
+          "icon": "bag"
+        },
+        {
+          "repo": "CopyVault",
+          "name": "卖点文案库",
+          "desc": "电商文案知识库：卖点提取、多维标签、组合检索，集成 MCP 与 AI Agent，数据本地存储",
+          "github": "https://github.com/adolfsu/CopyVault",
+          "cnbUrl": "https://cnb.cool/adolfsu/CopyVault",
+          "icon": "layers"
+        },
+        {
+          "repo": "listing-workbench",
+          "name": "上新工单工作台",
+          "desc": "本地电商上新工单：商品资料与图片整理、SKU 绑定、利润核算、Excel 工单导出",
+          "github": "https://github.com/adolfsu/listing-workbench",
+          "cnbUrl": "https://cnb.cool/adolfsu/listing-workbench",
+          "icon": "clipboard"
+        },
+        {
+          "repo": "shiguang-desktop",
+          "name": "拾光",
+          "desc": "本地达人作品分析工具（C# / WPF）：榜单导入、爆款拆解、选题复盘",
+          "github": "https://github.com/adolfsu/shiguang-desktop",
+          "cnbUrl": "https://cnb.cool/adolfsu/shiguang-desktop",
+          "icon": "play"
+        }
+      ]
+    },
+    {
+      "name": "个人工具与收藏",
+      "projects": [
+        {
+          "repo": "Agent-Launcher",
+          "name": "Agent 启动器",
+          "desc": "Windows 本地 AI Agent 统一启动与管理工具（Tauri v2 + React + TypeScript + Rust）",
+          "github": "https://github.com/adolfsu/Agent-Launcher",
+          "cnbUrl": "https://cnb.cool/adolfsu/Agent-Launcher",
+          "icon": "terminal"
+        },
+        {
+          "repo": "Personal-Entertainment-Archive",
+          "name": "个人娱乐档案",
+          "desc": "本地记录看过的动漫/影视/书籍/游戏，评分、封面与系列管理",
+          "github": "https://github.com/adolfsu/Personal-Entertainment-Archive",
+          "cnbUrl": "https://cnb.cool/adolfsu/Personal-Entertainment-Archive",
+          "icon": "film"
+        },
+        {
+          "repo": "ouyang-bookmarks-viewer",
+          "name": "欧阳的收藏夹",
+          "desc": "收藏夹书签查看器：坚果云 WebDAV 只读同步，静态站",
+          "github": "https://github.com/adolfsu/ouyang-bookmarks-viewer",
+          "cnbUrl": "https://cnb.cool/adolfsu/ouyang-bookmarks-viewer",
+          "online": "index.html",
+          "icon": "bookmark"
+        },
+        {
+          "repo": "booksource-studio",
+          "name": "书源制作工具",
+          "desc": "阅读类 App 书源制作与调试工具",
+          "github": "https://github.com/adolfsu/booksource-studio",
+          "cnbUrl": null,
+          "icon": "book"
+        },
+        {
+          "repo": "huatu",
+          "name": "欧阳画板",
+          "desc": "本地优先的画图工具（PWA）",
+          "github": "https://github.com/adolfsu/huatu",
+          "cnbUrl": null,
+          "icon": "pen"
+        }
+      ]
+    },
+    {
+      "name": "实验",
+      "projects": [
+        {
+          "repo": "DND",
+          "name": "AI 跑团",
+          "desc": "AI 当 DM 的网页跑团（完善中）",
+          "github": "https://github.com/adolfsu/DND",
+          "cnbUrl": null,
+          "icon": "dice"
+        },
+        {
+          "repo": "model-rankings-pages",
+          "name": "AI 模型排行榜",
+          "desc": "AI 模型榜单静态站，每天自动刷新",
+          "github": "https://github.com/adolfsu/model-rankings-pages",
+          "cnbUrl": null,
+          "online": "rankings.html",
+          "icon": "podium"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#06020F" />
+<meta name="robots" content="noindex" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
+<title>我的项目 · 欧阳的收藏夹</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.3' r='.75'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.25' stop-color='%23C4B5FD'/%3E%3Cstop offset='.6' stop-color='%237C3AED'/%3E%3Cstop offset='1' stop-color='%231E0B4B'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='28' fill='url(%23g)'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/main.css" />
+<link rel="stylesheet" href="css/pages.css" />
+<script src="js/projects.js" defer></script>
+</head>
+<body class="projects-page">
+<header class="nav page-nav">
+  <div class="nav-inner">
+    <a class="logo" href="index.html" aria-label="欧阳的收藏夹"><span class="logo-orb"></span><span class="logo-text">OUYANG</span></a>
+    <nav class="page-links" aria-label="站点导航">
+      <a href="index.html?theme=aurora">收藏夹</a>
+      <a href="minimal.html">极简陈列</a>
+      <a href="projects.html" aria-current="page">我的项目</a>
+      <a href="rankings.html">模型排行</a>
+    </nav>
+  </div>
+</header>
+<main class="project-wrap">
+  <div class="project-hero">
+    <p>PROJECTS</p>
+    <h1>我的项目</h1>
+    <svg class="orbit" viewBox="0 0 550 200" aria-hidden="true">
+      <defs>
+        <radialGradient id="planet" cx=".28" cy=".22" r=".8">
+          <stop stop-color="#F4F8FF"/><stop offset=".2" stop-color="#8EE8FF"/>
+          <stop offset=".5" stop-color="#8972F6"/><stop offset=".88" stop-color="#33156E"/>
+          <stop offset="1" stop-color="#160E36"/>
+        </radialGradient>
+        <linearGradient id="trail">
+          <stop stop-color="#C4B5FD" stop-opacity="0"/><stop offset=".5" stop-color="#AD93FF"/>
+          <stop offset=".8" stop-color="#69EEFF"/><stop offset="1" stop-color="#69EEFF" stop-opacity=".1"/>
+        </linearGradient>
+      </defs>
+      <g transform="rotate(-12 333 100)">
+        <g fill="none" stroke="url(#trail)">
+          <ellipse cx="333" cy="100" rx="213" ry="47" opacity=".36"/>
+          <ellipse cx="333" cy="100" rx="169" ry="33" opacity=".5"/>
+          <ellipse cx="333" cy="100" rx="118" ry="21"/>
+        </g>
+        <circle cx="333" cy="100" r="53" fill="url(#planet)"/>
+        <path d="M215 100a118 21 0 0 0 236 0" fill="none" stroke="url(#trail)" stroke-width="2"/>
+        <circle cx="187" cy="83.4" r="8" fill="url(#planet)"/>
+        <circle cx="485" cy="120.5" r="5" fill="#6CEAFF"/>
+        <circle cx="126" cy="111" r="3" fill="#B294FF"/>
+      </g>
+      <path fill="#D6D0FF" d="M248 39q0 10 10 10-10 0-10 10 0-10-10-10 10 0 10-10M425 135q0 7 7 7-7 0-7 7 0-7-7-7 7 0 7-7"/>
+    </svg>
+  </div>
+  <div id="project-groups">
+    <p role="status">正在加载项目…</p>
+    <noscript>请启用 JavaScript 查看项目。</noscript>
+  </div>
+  <footer class="project-note">打开页面时从 GitHub 获取最近更新时间，CNB 为双推镜像。</footer>
+</main>
+
+<template id="project-card">
+  <article class="project-card">
+    <div class="project-heading">
+      <svg class="project-icon" aria-hidden="true" viewBox="0 0 24 24"><use></use></svg>
+      <div>
+        <h3></h3>
+        <code></code>
+      </div>
+    </div>
+    <p class="project-desc"></p>
+    <p class="project-date" hidden>最近更新 <time></time></p>
+    <div class="project-actions">
+      <a class="github" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <a class="cnb" target="_blank" rel="noopener noreferrer">CNB ↗</a>
+      <a class="online">在线查看 →</a>
+    </div>
+  </article>
+</template>
+
+<svg class="project-symbols" width="0" height="0" aria-hidden="true">
+  <path id="icon-folder" d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>
+  <path id="icon-chart" d="M3 3v18h18M8 16v-4m5 4V8m5 8V4"/>
+  <path id="icon-bag" d="M4 8h16l1 13H3ZM8 10V7a4 4 0 1 1 8 0v3"/>
+  <path id="icon-layers" d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/>
+  <path id="icon-clipboard" d="M9 5H5v16h14V5h-4M9 3h6v4H9Zm0 11 2 2 5-5"/>
+  <path id="icon-play" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM10 8v8l6-4Z"/>
+  <path id="icon-terminal" d="m4 5 7 7-7 7m9-1h7"/>
+  <path id="icon-film" d="M2 4h20v16H2Zm5 0v16M17 4v16M2 9h5m10 0h5M2 15h5m10 0h5"/>
+  <path id="icon-bookmark" d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5-7 5Z"/>
+  <path id="icon-book" d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
+  <path id="icon-pen" d="m3 21 1-5L17 3a3 3 0 0 1 4 4L8 20Zm11-15 4 4M13 21h8"/>
+  <path id="icon-dice" d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12L3 7m9 5 9-5M8 14v.5m8-.5v.5"/>
+  <path id="icon-podium" d="M3 20V9h6V4h6v9h6v7ZM9 9v11m6-7v7"/>
+</svg>
+</body>
+</html>

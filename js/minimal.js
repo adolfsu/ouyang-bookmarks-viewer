@@ -3,7 +3,7 @@ import {
   loadSavedSort, saveSort, copyText, bindImgDelegation
 } from './vault.js';
 
-const VERSION = '3.1.0';
+const VERSION = '3.2.0';
 const HUES = [211, 245, 196, 152, 28, 342, 272, 174];
 const PAGE = 24;
 const $ = id => document.getElementById(id);
@@ -14,7 +14,7 @@ store.del('ouyang-pwd');
 try { indexedDB.deleteDatabase('ouyang-vault-keys'); } catch { /* 缓存不可用 */ }
 
 let vault = null;
-const savedMode = store.get(LS.minimalMode);
+const savedMode = store.get(LS.minimalView);
 const state = {
   cat: 'all',
   tag: null,
@@ -364,7 +364,7 @@ $('sort-seg').addEventListener('click', e => {
 $('mode-seg').addEventListener('click', e => {
   const b = e.target.closest('[data-mode]'); if (!b) return;
   state.mode = b.dataset.mode;
-  store.set(LS.minimalMode, state.mode);
+  store.set(LS.minimalView, state.mode);
   render();
 });
 $('ctrl-left').addEventListener('click', e => {

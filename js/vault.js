@@ -3,7 +3,7 @@ export const LS = {
   sort: 'ouyang-sort',
   filters: 'ouyang-filters-v1',
   theme: 'ouyang-theme',
-  minimalMode: 'ouyang-minimal-mode'
+  minimalView: 'ouyang-minimal-view'
 };
 export const SORTS = ['updated', 'created', 'title', 'cat'];
 

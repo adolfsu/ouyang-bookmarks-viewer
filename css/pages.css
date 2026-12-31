@@ -1,0 +1,129 @@
+/* 极光版顶栏的文字入口 */
+.page-entry { width: 56px; font-size: 13px; }
+.page-entry:hover { transform: translateY(-1px); }
+@media (max-width: 600px) {
+  #nav { padding-inline: 10px; }
+  #nav .nav-inner { gap: 6px; padding-inline: 9px; }
+  #nav .page-entry { width: 42px; }
+  #nav .search svg { margin-inline: 8px 5px; }
+}
+@media (max-width: 360px) {
+  #nav .logo { display: none; }
+  #nav .icon-btn { width: 36px; }
+}
+
+/* 两个独立页面沿用主站的玻璃导航与标志 */
+.projects-page, .rankings-page { --header-height: 80px; }
+.page-nav { height: var(--header-height); padding-block: 10px; }
+.page-nav .nav-inner { height: 100%; background: rgba(18, 12, 36, .76); }
+.page-links { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.page-links a {
+  padding: 9px 16px; border-radius: 12px; font-size: 14px; color: var(--text-2);
+  white-space: nowrap; transition: background .2s, color .2s;
+}
+.page-links a:hover { background: var(--glass); color: var(--text); }
+.page-links [aria-current] {
+  color: var(--text); background: rgba(139, 92, 246, .21);
+  box-shadow: inset 0 0 0 1px rgba(196, 181, 253, .24);
+}
+.rankings-page { min-height: 100dvh; }
+.rankings-frame {
+  display: block; width: 100%; border: none; color-scheme: light;
+  height: calc(100vh - var(--header-height));
+  height: calc(100dvh - var(--header-height));
+}
+
+/* 项目目录 */
+.projects-page {
+  background:
+    radial-gradient(ellipse 65% 550px at 8% 5%, rgba(116, 52, 213, .28), transparent 80%),
+    radial-gradient(ellipse 55% 490px at 85% 8%, rgba(24, 163, 206, .17), transparent 80%),
+    radial-gradient(ellipse 55% 46% at 92% 60%, rgba(124, 58, 237, .14), transparent),
+    var(--bg);
+}
+.project-wrap { max-width: 1212px; padding: 0 16px; margin: auto; }
+.project-hero { position: relative; padding: 38px 0 46px; }
+.project-hero p {
+  margin: 0 0 10px; color: var(--cyan); font: 12px var(--mono); letter-spacing: .35em;
+  display: flex; align-items: center; gap: 12px;
+}
+.project-hero p::before { content: ''; height: 1px; width: 32px; background: currentColor; }
+.project-hero h1 {
+  margin: 0; width: fit-content; font-size: clamp(40px, 6vw, 72px); line-height: 1.2; font-weight: 900;
+  background: var(--grad); background-size: 260% auto; color: transparent;
+  -webkit-background-clip: text; background-clip: text;
+}
+.orbit {
+  position: absolute; right: 2%; top: 0; width: 48%; height: 100%; pointer-events: none;
+  filter: drop-shadow(0 0 28px rgba(139, 92, 246, .38));
+}
+.project-symbols { position: absolute; }
+#project-groups section + section { margin-top: 42px; }
+#project-groups h2 {
+  display: flex; align-items: center; gap: 12px; margin: 0 0 16px;
+  font-size: 21px; letter-spacing: .02em;
+}
+#project-groups h2 span { font: 14px var(--mono); color: var(--text-2); }
+#project-groups h2::after { content: ''; height: 1px; flex: 1; background: var(--line); }
+.project-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.project-card {
+  grid-column: span 2; border-radius: 22px; border: 1px solid var(--line); padding: 22px;
+  display: flex; flex-direction: column; gap: 16px;
+  background: linear-gradient(140deg, var(--glass-2), var(--glass));
+  box-shadow: inset 0 1px rgba(255,255,255,.035), 0 12px 30px -16px rgba(0,0,0,.38);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  transition: border-color .2s, background-color .2s;
+}
+.project-card:hover, .project-card:focus-within { border-color: var(--line-2); background-color: var(--glass); }
+/* 末行只有两个项目时各占一半。 */
+@media (min-width: 1000px) {
+  .project-card:nth-child(3n+1):nth-last-child(2),
+  .project-card:nth-child(3n+2):last-child { grid-column: span 3; }
+}
+.project-heading { display: flex; align-items: center; gap: 14px; overflow-wrap: anywhere; }
+.project-icon {
+  flex: none; width: 46px; height: 46px; padding: 11px; border-radius: 14px;
+  fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8;
+  color: #C4B5FD; background: rgba(139, 92, 246, .15);
+}
+.project-card:nth-child(3n+2) .project-icon { color: #67E8F9; background: rgba(34, 211, 238, .11); }
+.project-card:nth-child(3n) .project-icon { color: #F0ABFC; background: rgba(232, 121, 249, .11); }
+.project-heading h3 { margin: 0 0 3px; font-size: 18px; line-height: 1.4; }
+.project-heading code { display: block; color: var(--text-2); font: 12px/1.5 var(--mono); }
+.project-desc { margin: 0; flex: 1; font-size: 14px; line-height: 1.75; color: var(--text-2); }
+.project-date { margin: 0; font-size: 12px; color: var(--text-2); }
+.project-date time { margin-left: 4px; font-family: var(--mono); }
+.project-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+.project-actions a {
+  padding: 7px 13px; border: 1px solid var(--line); border-radius: 11px;
+  background: var(--glass); transition: background .2s, border-color .2s;
+}
+.project-actions .online { margin-left: auto; padding-inline: 4px; color: #83EAF9; background: none; border-color: transparent; }
+.project-actions a:hover { border-color: var(--line-2); background: var(--glass-2); }
+.project-note { padding: 36px 0 calc(38px + env(safe-area-inset-bottom)); text-align: center; color: var(--text-2); font-size: 13px; }
+
+@media (max-width: 999px) {
+  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project-card { grid-column: auto; padding: 18px; }
+  .project-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 680px) {
+  .project-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .project-hero { padding: 30px 0; }
+  .orbit { right: 0; width: 44%; }
+  .projects-page, .rankings-page { --header-height: 66px; }
+  .page-nav { padding: 7px 8px; }
+  .page-nav .nav-inner { gap: 5px; padding: 5px 5px 5px 10px; border-radius: 16px; }
+  .page-nav .logo { gap: 6px; }
+  .page-nav .logo-orb { width: 16px; height: 16px; }
+  .page-nav .logo-text { display: inline; font-size: 10px; letter-spacing: .12em; }
+  .page-links { gap: 1px; }
+  .page-links a { font-size: 12px; padding: 10px clamp(4px, 1.6vw, 10px); }
+}
+@media (max-width: 359px) {
+  .page-nav .logo-text { display: none; }
+  .project-actions a { padding-inline: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-links a, .project-card, .project-actions a { transition: none; }
+}

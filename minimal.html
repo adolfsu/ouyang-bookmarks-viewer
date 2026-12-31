@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#F5F5F7" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -11,6 +11,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: http: data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
 <title>欧阳的收藏夹 · 极简陈列</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231D1D1F'/%3E%3Cpath d='M44 48l-12-9-12 9V20a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4z' fill='none' stroke='%23FFFFFF' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<script src="js/minimal-mode.js"></script>
 <link rel="stylesheet" href="css/minimal.css" />
 </head>
 <body>
@@ -27,9 +28,14 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.4-3.4"/></svg>
       <input id="search" type="search" placeholder="搜索标题、网址、描述、标签" enterkeyhint="search" />
     </label>
-    <button class="nav-pill" id="btn-tags">标签</button>
-    <button class="nav-pill" id="btn-filters">筛选</button>
-    <a class="nav-pill" id="btn-aurora" href="index.html?theme=aurora">极光版</a>
+    <div class="nav-actions">
+      <button class="nav-pill" id="btn-tags">标签</button>
+      <button class="nav-pill" id="btn-filters">筛选</button>
+      <a class="nav-pill" href="projects.html">项目</a>
+      <a class="nav-pill" href="rankings.html">排行</a>
+      <button class="nav-pill" id="btn-mode" type="button">深色</button>
+      <a class="nav-pill" id="btn-aurora" href="index.html?theme=aurora">极光版</a>
+    </div>
   </div>
 </header>
 

@@ -1,4 +1,6 @@
 :root {
+  color-scheme: light;
+  --nav-height: 54px;
   --bg: #F5F5F7;
   --surface: #FFFFFF;
   --surface-2: #FAFAFC;
@@ -19,6 +21,22 @@
   --ease: cubic-bezier(.25, 1, .5, 1);
   --spring: cubic-bezier(.32, 1.25, .64, 1);
 }
+html[data-mode="dark"] {
+  color-scheme: dark;
+  --bg: #0B0B0D;
+  --surface: #1C1C1E;
+  --surface-2: #242426;
+  --ink: #F5F5F7;
+  --ink-2: #A1A1A6;
+  --ink-3: #86868B;
+  --blue: #2997FF;
+  --blue-hover: #409CFF;
+  --blue-soft: rgba(41, 151, 255, .16);
+  --line: rgba(255, 255, 255, .09);
+  --line-2: rgba(255, 255, 255, .18);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.28), 0 6px 16px -6px rgba(0,0,0,.4);
+  --shadow-md: 0 2px 8px rgba(0,0,0,.35), 0 16px 38px -12px rgba(0,0,0,.58);
+}
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { background: var(--bg); color: var(--ink); }
 body {
@@ -38,7 +56,7 @@ button { font-family: inherit; color: inherit; touch-action: manipulation; }
   border-bottom: 1px solid var(--line);
 }
 .nav-inner {
-  max-width: 1080px; margin: 0 auto; height: 54px; padding: 0 18px;
+  max-width: 1080px; margin: 0 auto; height: var(--nav-height); padding: 0 18px;
   display: flex; align-items: center; gap: 10px;
 }
 .brand {
@@ -52,7 +70,7 @@ button { font-family: inherit; color: inherit; touch-action: manipulation; }
   display: grid; place-items: center; color: #fff;
 }
 .brand-sq svg { width: 13px; height: 13px; }
-@media (max-width: 600px) { .brand span { display: none; } }
+@media (max-width: 380px) { .brand span:last-child { display: none; } }
 
 .search-pill {
   flex: 1; min-width: 0; max-width: 440px; margin-left: auto; height: 34px; border-radius: 999px;
@@ -69,6 +87,7 @@ button { font-family: inherit; color: inherit; touch-action: manipulation; }
 .search-pill input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .search-pill.sh-search { max-width: none; margin: 0; height: 38px; background: var(--surface); }
 
+.nav-actions { display: flex; align-items: center; gap: 8px; }
 .nav-pill {
   height: 30px; padding: 0 11px; border-radius: 999px; border: none;
   background: rgba(0, 0, 0, .055); color: var(--ink); font-size: 12.5px; font-weight: 500;
@@ -78,6 +97,16 @@ button { font-family: inherit; color: inherit; touch-action: manipulation; }
 .nav-pill:hover { background: rgba(0, 0, 0, .09); }
 .nav-pill:active { transform: scale(.96); }
 .nav-pill.blue { background: var(--blue-soft); color: var(--blue); }
+@media (max-width: 840px) {
+  :root { --nav-height: 90px; }
+  .nav-inner { flex-wrap: wrap; gap: 8px; padding: 9px 14px; }
+  .nav-inner .search-pill { max-width: none; }
+  .nav-actions { flex: 0 0 100%; justify-content: center; }
+}
+@media (max-width: 480px) {
+  .nav-actions { gap: 5px; }
+  .nav-actions .nav-pill { flex: 1 0 auto; justify-content: center; padding: 0 4px; }
+}
 
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
 
@@ -153,7 +182,7 @@ button { font-family: inherit; color: inherit; touch-action: manipulation; }
 .fc-host { font-family: var(--mono); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; }
 
 /* 物理滑动胶囊分类导轨 */
-.rail-wrap { position: sticky; top: 54px; z-index: 20; background: rgba(245, 245, 247, .94); padding: 10px 0 8px; }
+.rail-wrap { position: sticky; top: var(--nav-height); z-index: 20; background: rgba(245, 245, 247, .94); padding: 10px 0 8px; }
 .rail-bar { display: flex; align-items: center; gap: 10px; }
 .rail {
   position: relative; flex: 1; min-width: 0; display: flex; gap: 2px; padding: 4px;
@@ -416,6 +445,25 @@ mark { background: rgba(0, 113, 227, .16); color: var(--blue); border-radius: 3p
   transition: transform .24s var(--ease), opacity .22s;
 }
 .toast.on { transform: translate(-50%, 0); opacity: 1; }
+
+/* 半透明表面和带有独立色彩的控件 */
+html[data-mode="dark"] .nav { background: rgba(11, 11, 13, .88); }
+html[data-mode="dark"] .rail-wrap { background: rgba(11, 11, 13, .94); }
+html[data-mode="dark"] .nav-pill:not(.blue) { background: rgba(255, 255, 255, .10); }
+html[data-mode="dark"] .nav-pill:not(.blue):hover { background: rgba(255, 255, 255, .16); }
+html[data-mode="dark"] .search-pill { background: rgba(142, 142, 147, .22); }
+html[data-mode="dark"] .search-pill:focus-within { background: var(--surface-2); box-shadow: 0 0 0 3px var(--blue-soft); }
+html[data-mode="dark"] .feat-card {
+  background: linear-gradient(155deg, hsl(var(--h), 44%, 16%), var(--surface) 58%);
+  border-color: var(--line);
+}
+html[data-mode="dark"] .fc-badge { color: hsl(var(--h), 80%, 77%); }
+html[data-mode="dark"] .fc-foot { border-color: var(--line); }
+html[data-mode="dark"] .sub-chip.on { background: var(--ink); color: var(--bg); }
+html[data-mode="dark"] mark { background: rgba(41, 151, 255, .25); color: #A7D7FF; }
+html[data-mode="dark"] .toast { background: rgba(245, 245, 247, .95); color: var(--bg); }
+html[data-mode="dark"] .btn-gray.done { color: var(--green); }
+html[data-mode="dark"] :is(.btn-blue, .tag-pill-on, .tag-btn.on, .tag-btn:hover, .get-btn:hover) { color: var(--bg); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .001ms !important; animation-duration: .001ms !important; }

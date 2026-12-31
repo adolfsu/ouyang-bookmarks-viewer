@@ -1,6 +1,7 @@
 # Local WebDAV downloads and other temporary data
 /data/*
 !/data/bookmarks.json
+!/data/projects.json
 
 # Local configuration and Python cache
 .env

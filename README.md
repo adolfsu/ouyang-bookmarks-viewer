@@ -1,13 +1,19 @@
 # 欧阳的收藏夹 · 免密码版
 
-一个从 WebDAV 同步书签、通过静态页面浏览的收藏夹，提供**极光版**与**极简陈列**双界面。
+一个从 WebDAV 同步书签、通过静态页面浏览的收藏夹，提供**极光版**与**极简陈列**双界面。v3.2.0 新增我的项目、模型排行和极简版深色模式。
 
 ## 界面版本
 
 - **极光版（`index.html`）**：深色 WebGL 极光背景、粒子爆发入场、3D 卡片微倾与三档动效控制。初次访问默认进入极光版。
-- **极简陈列（`minimal.html`）**：参考 Apple 极简陈列美学，纯白画廊与超浅灰层次、近期精选横滑卡、画廊/列表双视图、QuickLook 详情与完整自定义内容筛选规则管理，零 WebGL 与零卡片毛玻璃，移动端 60/120fps 顺滑体验。
+- **极简陈列（`minimal.html`）**提供近期精选、画廊和列表视图、QuickLook 详情与自定义内容筛选。配色默认跟随系统，点击顶栏的「深色」或「浅色」后单独记住选择。旧版的画廊和列表偏好自动迁移到 `ouyang-minimal-view`，`ouyang-minimal-mode` 用于配色。
 - **自动记住选择**：任一版本内一键切换后自动写入本地偏好（`localStorage['ouyang-theme']`），下次访问首页直接进入上次使用的版本，且在首屏渲染前完成跳转避免闪屏。
 - 排序、内容筛选规则由两个版本实时共享。
+
+## 我的项目与模型排行
+
+- 在 `data/projects.json` 中维护分组和项目。每项填写 `repo`、`name`、`desc`、`github` 和 `cnbUrl`，无镜像时将 `cnbUrl` 设为 `null`。可选的 `online` 用于站内链接，省略 `icon` 时使用文件夹图标。
+- 项目页打开时读取 GitHub 公开仓库的 `pushed_at`。网络不通或接口限流时，项目和链接仍可用。
+- 模型排行直接嵌入[原榜单](https://adolfsu.github.io/model-rankings-pages/)，由原站更新数据。
 
 ## 从坚果云同步
 
@@ -40,7 +46,9 @@ python -m unittest discover -s .github/scripts -p "test_*.py" -v
 ## 文件
 
 - `index.html`、`css/base.css`、`css/gate.css`、`css/main.css`、`css/cards.css`、`js/app.js`、`js/aurora.js`、`js/fx.js`：极光版。
-- `minimal.html`、`css/minimal.css`、`js/minimal.js`、`js/vault.js`：极简陈列版。
+- `minimal.html`、`css/minimal.css`、`js/minimal-mode.js`、`js/minimal.js`、`js/vault.js`：极简陈列版。
+- `projects.html`、`js/projects.js`、`data/projects.json`：我的项目。
+- `rankings.html`：模型排行。两页共用 `css/pages.css`。
 - `js/prefer.js`、`js/nomodule.js`：首屏偏好路由与旧浏览器降级。
 - `data/bookmarks.json`：页面使用的书签、分类和更新时间。
 - `.github/scripts/sync_data.py`：合并、清洗与校验脚本。
