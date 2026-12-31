@@ -102,11 +102,11 @@
           "icon": "film"
         },
         {
-          "repo": "ouyang-bookmarks-viewer",
+          "repo": "ouyang-hub",
           "name": "欧阳的小站",
           "desc": "双界面收藏夹、开源项目和模型排行，书签从 WebDAV 只读同步",
-          "github": "https://github.com/adolfsu/ouyang-bookmarks-viewer",
-          "cnbUrl": "https://cnb.cool/adolfsu/ouyang-bookmarks-viewer",
+          "github": "https://github.com/adolfsu/ouyang-hub",
+          "cnbUrl": "https://cnb.cool/adolfsu/ouyang-hub",
           "online": "index.html",
           "icon": "bookmark"
         },
