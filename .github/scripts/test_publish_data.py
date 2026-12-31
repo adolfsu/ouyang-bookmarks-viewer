@@ -76,6 +76,9 @@ class PublishTests(unittest.TestCase):
             fetch.side_effect = [BytesIO(b"old"), BytesIO(b"new")]
             verify_live(OUTPUTS["rankings"])
             self.assertEqual(fetch.call_count, 2)
+            request = fetch.call_args.args[0]
+            self.assertEqual(request.get_header("User-agent"), "Portal-Deployment-Check/4.0")
+            self.assertEqual(request.get_header("Cache-control"), "no-cache")
             fetch.side_effect = TimeoutError()
             with self.assertRaises(RuntimeError):
                 verify_live(OUTPUTS["bookmarks"])

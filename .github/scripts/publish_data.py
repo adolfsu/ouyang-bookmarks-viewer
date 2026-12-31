@@ -51,17 +51,25 @@ def publish(kind, branch):
 def verify_live(path):
     expected = hashlib.sha256(Path(path).read_bytes()).digest()
     url = "https://ouyang.loc.cc/" + path
+    # Identify the site checker explicitly. The production edge rejects the
+    # default Python-urllib client before it reaches the public static file.
+    request = Request(url, headers={
+        "User-Agent": "Portal-Deployment-Check/4.0",
+        "Cache-Control": "no-cache",
+    })
+    reason = "content mismatch"
     for attempt in range(15):
         if attempt:
             time.sleep(8)
         try:
-            with urlopen(Request(url, headers={"Cache-Control": "no-cache"}), timeout=8) as response:
+            with urlopen(request, timeout=8) as response:
                 if hashlib.sha256(response.read()).digest() == expected:
                     print("Production file matches " + path)
                     return
-        except (URLError, OSError):
-            pass
-    raise RuntimeError("Production did not serve the expected file. Check the Pages deployment.")
+                reason = "content mismatch"
+        except (URLError, OSError) as error:
+            reason = getattr(error, "code", type(error).__name__)
+    raise RuntimeError(f"Production verification failed for {path} ({reason}). Check Pages.")
 
 
 if __name__ == "__main__":
