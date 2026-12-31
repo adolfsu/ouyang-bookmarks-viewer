@@ -1,7 +1,7 @@
 import { startAurora } from './aurora.js';
 import { scramble, countUp, stopCountUp, burst, bindTilt, cursorGlow, hueOf, quiet, lite } from './fx.js';
 
-const VERSION = '3.3.0';
+const VERSION = '4.0.0';
 const DATA_URL = 'data/bookmarks.json';
 // 与极简陈列共享排序、内容筛选设置与界面偏好
 const LS = { sort: 'ouyang-sort', filters: 'ouyang-filters-v1', fx: 'aurora-fx', theme: 'ouyang-theme' };
@@ -304,7 +304,7 @@ async function enterCollection() {
   } catch (err) {
     busy = false; button.disabled = false;
     lock.classList.remove('charging');
-    scramble($('gate-title'), '欧阳的收藏夹', 600);
+    scramble($('gate-title'), '欧阳的小站', 600);
     gateHint.textContent = String(err.message || err).slice(0, 80);
     gateHint.classList.add('err');
     button.focus();
@@ -332,8 +332,8 @@ function enterApp() {
   const syncTs = updatedAt ? ts(updatedAt) : 0;
   const syncDate = syncTs ? fmtDate(syncTs) : '';
   const syncTime = syncTs ? fmtTime(syncTs) : '';
-  scramble($('hero-kicker'), syncTs ? `BOOKMARKS · SYNCED ${syncTime}` : 'BOOKMARKS · LOCAL ONLY', 900);
-  scramble(heroTitle, '欧阳的收藏夹', 1300);
+  scramble($('hero-kicker'), syncTs ? `BOOKMARKS · SYNCED ${syncTime}` : 'BOOKMARKS · OUYANG', 900);
+  scramble(heroTitle, '欧阳的小站', 1300);
   setTimeout(() => {
     countUp($('st-bm'), visible.length); countUp($('st-cat'), catTotalVal); countUp($('st-tag'), tagCounts.length);
   }, 250);

@@ -113,12 +113,14 @@ async function showDownload(card, project) {
 
 function projectCard(project) {
   const card = cardTemplate.content.firstElementChild.cloneNode(true);
-  card.dataset.repo = project.repo;
+  if (project.github) card.dataset.repo = project.repo;
   card.querySelector('h3').textContent = project.name;
   card.querySelector('code').textContent = project.repo;
   card.querySelector('.project-desc').textContent = project.desc;
   card.querySelector('use').setAttribute('href', '#icon-' + (project.icon || 'folder'));
-  card.querySelector('.github').href = project.github;
+  const github = card.querySelector('.github');
+  if (project.github) github.href = project.github;
+  else github.remove();
   const cnb = card.querySelector('.cnb');
   const online = card.querySelector('.online');
   if (project.cnbUrl) cnb.href = project.cnbUrl;

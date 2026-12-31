@@ -3,28 +3,107 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
-<meta name="theme-color" content="#06020F" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#f6f7fb" />
 <meta name="robots" content="noindex" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src https://adolfsu.github.io; object-src 'none'; base-uri 'self'; form-action 'self';" />
-<title>模型排行 · 欧阳的收藏夹</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.3' r='.75'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.25' stop-color='%23C4B5FD'/%3E%3Cstop offset='.6' stop-color='%237C3AED'/%3E%3Cstop offset='1' stop-color='%231E0B4B'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='28' fill='url(%23g)'/%3E%3C/svg%3E" />
-<link rel="stylesheet" href="css/base.css" />
-<link rel="stylesheet" href="css/main.css" />
-<link rel="stylesheet" href="css/pages.css" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+<title>模型排行 · 欧阳的小站</title>
+<meta name="description" content="按场景检索 AI 模型，比较 Arena 得分、区间和样本，试算 API 费用。" />
+<meta property="og:site_name" content="欧阳的小站" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="模型排行 · 欧阳的小站" />
+<meta property="og:description" content="按场景检索 AI 模型，比较 Arena 得分、区间和样本，试算 API 费用。" />
+<meta property="og:url" content="https://ouyang.loc.cc/rankings" />
+<meta property="og:image" content="https://ouyang.loc.cc/assets/share.png" />
+<meta property="og:image:alt" content="欧阳的小站 · OUYANG" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="assets/orbit.svg" />
+<link rel="stylesheet" href="assets/rankings/style.css?v=1.1.0" />
+<script defer src="assets/rankings/data/leaderboards.js?v=1.1.0"></script>
+<script defer src="assets/rankings/app.js?v=1.1.0"></script>
 </head>
-<body class="rankings-page">
-<header class="nav page-nav">
-  <div class="nav-inner">
-    <a class="logo" href="index.html" aria-label="欧阳的收藏夹"><span class="logo-orb"></span><span class="logo-text">OUYANG</span></a>
-    <nav class="page-links" aria-label="站点导航">
-      <a href="index.html?theme=aurora">收藏夹</a>
-      <a href="minimal.html">极简陈列</a>
-      <a href="projects.html">我的项目</a>
-      <a href="rankings.html" aria-current="page">模型排行</a>
-    </nav>
+<body>
+  <a class="skip" href="#content">跳至排行榜</a>
+  <header class="mast">
+    <div class="wrap portal">
+      <a class="wordmark" href="index.html" aria-label="欧阳的小站"><img src="assets/orbit.svg" alt="" width="28" height="28"><span>OUYANG</span></a>
+      <nav class="page-links" aria-label="站点导航">
+        <a href="index.html?theme=aurora">收藏夹</a>
+        <a href="minimal.html">极简陈列</a>
+        <a href="projects.html">我的项目</a>
+        <a href="rankings.html" aria-current="page">模型排行</a>
+      </nav>
+    </div>
+    <div class="wrap bar">
+      <a class="brand" href="#daily"><img src="assets/rankings/mark.svg" alt="" width="34" height="34">AI 模型排行</a>
+      <button id="global" class="find" aria-label="跨榜搜索模型、机构或场景" disabled><i data-icon="search"></i><span>跨榜搜索模型、机构或场景</span><kbd>/</kbd></button>
+      <div class="actions">
+        <button id="guide" aria-label="来源与口径" title="来源与口径"><i data-icon="book"></i><span>来源与口径</span></button>
+        <button id="share" aria-label="分享当前视图" title="复制当前视图链接" disabled><i data-icon="share"></i></button>
+        <button id="theme" aria-label="切换外观"></button>
+      </div>
+    </div>
+  </header>
+  <div class="wrap layout">
+    <aside>
+      <button id="choose" class="box" aria-expanded="false" aria-controls="navigation" disabled>切换榜单</button>
+      <nav id="navigation" aria-label="场景分类"></nav>
+    </aside>
+    <main id="content" tabindex="-1">
+      <div id="delay" hidden></div>
+      <div id="board">
+        <section class="intro">
+          <div class="meta" id="metadata"></div>
+          <div class="title"><h1 id="title">AI 模型排行</h1><span id="size"></span><span id="unit"></span></div>
+          <p id="note">正在读取榜单…</p>
+        </section>
+        <div class="box" id="panel" hidden>
+          <div class="filters">
+            <label class="search"><i data-icon="search"></i><input id="query" type="search" maxlength="100" aria-label="在当前榜单搜索" placeholder="搜本榜模型或机构"></label>
+            <select id="maker" aria-label="筛选机构"></select>
+            <select id="min" aria-label="最低样本数">
+              <option value="0">全部样本量</option>
+              <option value="100">样本 ≥ 100</option>
+              <option value="1000">样本 ≥ 1,000</option>
+              <option value="10000">样本 ≥ 10,000</option>
+              <option value="100000">样本 ≥ 10 万</option>
+            </select>
+            <button class="plain" id="reset" hidden>重置</button>
+          </div>
+          <div id="estimate" hidden>
+            <strong>费用试算</strong>
+            <label>输入 <input id="incoming" type="number" min="0" max="1000000000" step="1" value="10000"></label>
+            <label>输出 <input id="outgoing" type="number" min="0" max="1000000000" step="1" value="2000"></label>
+            <span>Token · 按基础单价估算美元</span>
+          </div>
+          <div class="utility">
+            <span id="result" role="status"></span>
+            <label id="sorting">排序 <select id="sort" aria-label="排序方式"></select></label>
+          </div>
+          <table id="ranking">
+            <caption class="sr">榜单详情，点击模型名称可查询其他榜单，勾选两至四项可比较</caption>
+            <thead id="head"></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div id="empty" hidden></div>
+          <div class="pages" id="pages"></div>
+        </div>
+      </div>
+      <section id="overview" hidden></section>
+      <noscript>请启用 JavaScript 查看榜单。</noscript>
+      <footer><span>欧阳的小站 v4.0.0</span><span id="updated"></span><a href="https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset" target="_blank" rel="noopener noreferrer">Arena 数据集 ↗</a><a href="https://openrouter.ai/models" target="_blank" rel="noopener noreferrer">OpenRouter ↗</a></footer>
+    </main>
   </div>
-</header>
-<iframe class="rankings-frame" src="https://adolfsu.github.io/model-rankings-pages/" title="AI 模型场景排行榜" referrerpolicy="no-referrer"></iframe>
+  <div id="tray" hidden>
+    <div class="wrap">
+      <span id="count" role="status"></span><div id="picks"></div>
+      <button id="clear">清空</button><button class="primary" id="compare">对比</button>
+    </div>
+  </div>
+  <dialog id="modal" aria-labelledby="modalTitle">
+    <header><h2 id="modalTitle"></h2><button id="close" aria-label="关闭"><i data-icon="close"></i></button></header>
+    <div id="body"></div>
+  </dialog>
+  <div id="notice" role="status"></div>
 </body>
 </html>

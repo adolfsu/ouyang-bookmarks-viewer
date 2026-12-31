@@ -12,8 +12,8 @@
   #nav .icon-btn { width: 36px; }
 }
 
-/* 两个独立页面沿用主站的玻璃导航与标志 */
-.projects-page, .rankings-page { --header-height: 80px; }
+/* 项目页沿用主站的玻璃导航与标志 */
+.projects-page { --header-height: 80px; }
 .page-nav { height: var(--header-height); padding-block: 10px; }
 .page-nav .nav-inner { height: 100%; background: rgba(18, 12, 36, .76); }
 .page-links { display: flex; align-items: center; gap: 4px; margin-left: auto; }
@@ -26,13 +26,6 @@
   color: var(--text); background: rgba(139, 92, 246, .21);
   box-shadow: inset 0 0 0 1px rgba(196, 181, 253, .24);
 }
-.rankings-page { min-height: 100dvh; }
-.rankings-frame {
-  display: block; width: 100%; border: none; color-scheme: light;
-  height: calc(100vh - var(--header-height));
-  height: calc(100dvh - var(--header-height));
-}
-
 /* 项目目录 */
 .projects-page {
   background:
@@ -159,7 +152,7 @@ html:has(#install-guide[open]) { overflow: hidden; }
   .project-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .project-hero { padding: 30px 0; }
   .orbit { right: 0; width: 44%; }
-  .projects-page, .rankings-page { --header-height: 66px; }
+  .projects-page { --header-height: 66px; }
   .page-nav { padding: 7px 8px; }
   .page-nav .nav-inner { gap: 5px; padding: 5px 5px 5px 10px; border-radius: 16px; }
   .page-nav .logo { gap: 6px; }

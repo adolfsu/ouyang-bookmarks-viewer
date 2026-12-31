@@ -103,8 +103,8 @@
         },
         {
           "repo": "ouyang-bookmarks-viewer",
-          "name": "欧阳的收藏夹",
-          "desc": "收藏夹书签查看器：坚果云 WebDAV 只读同步，静态站",
+          "name": "欧阳的小站",
+          "desc": "双界面收藏夹、开源项目和模型排行，书签从 WebDAV 只读同步",
           "github": "https://github.com/adolfsu/ouyang-bookmarks-viewer",
           "cnbUrl": "https://cnb.cool/adolfsu/ouyang-bookmarks-viewer",
           "online": "index.html",
@@ -140,10 +140,10 @@
           "icon": "dice"
         },
         {
-          "repo": "model-rankings-pages",
-          "name": "AI 模型排行榜",
-          "desc": "AI 模型榜单静态站，每天自动刷新",
-          "github": "https://github.com/adolfsu/model-rankings-pages",
+          "repo": "assets/rankings",
+          "name": "模型排行",
+          "desc": "欧阳的小站内置榜单，支持跨榜搜索、同榜对比与 API 费用试算",
+          "github": null,
           "cnbUrl": null,
           "online": "rankings.html",
           "icon": "podium"

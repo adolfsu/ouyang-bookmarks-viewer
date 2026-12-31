@@ -23,8 +23,8 @@
 }
 .logo { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
 .logo-orb {
-  width: 22px; height: 22px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff, #C4B5FD 25%, #7C3AED 60%, #1E0B4B);
+  width: 26px; height: 26px; border-radius: 28%;
+  background: url("../assets/orbit.svg") center / contain no-repeat;
   box-shadow: 0 0 18px rgba(139,92,246,.9);
 }
 .logo-text { font-family: var(--mono); font-size: 12px; letter-spacing: .32em; color: var(--text-2); }

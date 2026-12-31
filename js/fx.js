@@ -1,7 +1,7 @@
 // 动效工具：解密乱码、数字滚动、解锁粒子爆发、卡片 3D 倾斜、光标光晕
 // 性能优化：光标光晕按需唤醒（静止零 rAF）；倾斜合帧并缓存卡片 rect；
 // 爆发粒子按色合批绘制并在结束后释放画布显存；乱码与数字滚动跳过冗余 DOM 写入。
-const GLYPHS = '▓▒░<>/\\[]{}=+*^?#01ABCDEFXYZ欧阳藏夹密钥';
+const GLYPHS = '▓▒░<>/\\[]{}=+*^?#01ABCDEFXYZ欧阳小站收藏';
 const PI2 = Math.PI * 2;
 
 export const quiet = () => document.documentElement.classList.contains('quiet');

@@ -9,8 +9,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="robots" content="noindex" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: http: data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
-<title>欧阳的收藏夹 · 极简陈列</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231D1D1F'/%3E%3Cpath d='M44 48l-12-9-12 9V20a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4z' fill='none' stroke='%23FFFFFF' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<title>极简陈列 · 欧阳的小站</title>
+<meta name="description" content="用画廊或列表浏览书签，查看近期精选，切换浅色与深色模式。" />
+<meta property="og:site_name" content="欧阳的小站" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="极简陈列 · 欧阳的小站" />
+<meta property="og:description" content="用画廊或列表浏览书签，查看近期精选，切换浅色与深色模式。" />
+<meta property="og:url" content="https://ouyang.loc.cc/minimal" />
+<meta property="og:image" content="https://ouyang.loc.cc/assets/share.png" />
+<meta property="og:image:alt" content="欧阳的小站 · OUYANG" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="assets/orbit.svg" />
 <script src="js/minimal-mode.js"></script>
 <link rel="stylesheet" href="css/minimal.css" />
 </head>
@@ -18,11 +27,9 @@
 
 <header class="nav">
   <div class="nav-inner">
-    <a class="brand" href="#" aria-label="回到顶部">
-      <span class="brand-sq">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-      </span>
-      <span>欧阳的收藏夹</span>
+    <a class="brand" href="#" aria-label="欧阳的小站，回到顶部">
+      <img src="assets/orbit.svg" alt="" width="24" height="24" />
+      <span>OUYANG</span>
     </a>
     <label class="search-pill">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.4-3.4"/></svg>
@@ -31,8 +38,8 @@
     <div class="nav-actions">
       <button class="nav-pill" id="btn-tags">标签</button>
       <button class="nav-pill" id="btn-filters">筛选</button>
-      <a class="nav-pill" href="projects.html">项目</a>
-      <a class="nav-pill" href="rankings.html">排行</a>
+      <a class="nav-pill" href="projects.html" aria-label="我的项目">项目</a>
+      <a class="nav-pill" href="rankings.html" aria-label="模型排行">排行</a>
       <button class="nav-pill" id="btn-mode" type="button">深色</button>
       <a class="nav-pill" id="btn-aurora" href="index.html?theme=aurora">极光版</a>
     </div>
@@ -43,7 +50,7 @@
   <section class="hero">
     <div>
       <p class="hero-kicker" id="hero-kicker">BOOKMARK GALLERY · 极简陈列</p>
-      <h1 class="hero-title">欧阳的收藏夹。<span class="hero-sub">为你整理。</span></h1>
+      <h1 class="hero-title">欧阳的小站。<span class="hero-sub">极简陈列。</span></h1>
     </div>
     <div class="hero-stats">
       <div class="hstat"><b id="st-bm">—</b><span>书签</span></div>

@@ -8,3 +8,11 @@
 .env.*
 __pycache__/
 *.pyc
+
+# Local notes and test tooling
+/HANDOFF.md
+/Muse*.md
+/node_modules/
+/.venv/
+/test-results/
+/playwright-report/
